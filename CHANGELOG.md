@@ -2,6 +2,12 @@
 
 All notable changes to `@homebridge-plugins/homebridge-meross` will be documented in this file.
 
+## v10.21.2 (Pending Release)
+
+### Changed
+
+- feat: add support for the mpd100p outdoor dimmer plug (#832)
+
 ## v10.21.1 (2026-11-22)
 
 ### Changed

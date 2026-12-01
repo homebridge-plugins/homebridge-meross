@@ -720,6 +720,10 @@
                 "enum": ["MPD100"]
               },
               {
+                "title": "MPD100P",
+                "enum": ["MPD100P"]
+              },
+              {
                 "title": "MSL100",
                 "enum": ["MSL-100"]
               },

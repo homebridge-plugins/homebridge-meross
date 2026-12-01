@@ -30,6 +30,10 @@ describe('the config array for each model', () => {
     expect(platformConsts.matterHardware.MSS815).toContain('9')
   })
 
+  it('puts the mpd100p outdoor dimmer plug with the light dimmers (#832)', () => {
+    expect(getDeviceConfigKey('MPD100P')).toBe('lightDevices')
+  })
+
   it('has none for a model it does not know', () => {
     expect(getDeviceConfigKey('NOPE1')).toBeNull()
     expect(getDeviceConfigKey(undefined)).toBeNull()
