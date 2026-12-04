@@ -8,6 +8,7 @@ All notable changes to `@homebridge-plugins/homebridge-meross` will be documente
 
 - feat: add support for the mpd100p outdoor dimmer plug (#832)
 - feat: add support for the mss301 plug (#836)
+- chore(deps): dependency updates
 
 ## v10.21.1 (2026-11-22)
 
