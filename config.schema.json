@@ -242,6 +242,10 @@
                 "enum": ["MSS210RTL"]
               },
               {
+                "title": "MSS301",
+                "enum": ["MSS301"]
+              },
+              {
                 "title": "MSS305",
                 "enum": ["MSS305"]
               },

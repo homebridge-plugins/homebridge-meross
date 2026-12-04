@@ -34,6 +34,10 @@ describe('the config array for each model', () => {
     expect(getDeviceConfigKey('MPD100P')).toBe('lightDevices')
   })
 
+  it('puts the mss301 plug with the single switches (#836)', () => {
+    expect(getDeviceConfigKey('MSS301')).toBe('singleDevices')
+  })
+
   it('has none for a model it does not know', () => {
     expect(getDeviceConfigKey('NOPE1')).toBeNull()
     expect(getDeviceConfigKey(undefined)).toBeNull()
