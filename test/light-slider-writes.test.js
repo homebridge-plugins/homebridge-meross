@@ -147,3 +147,79 @@ for (const [label, Light] of [
     assert.equal(light.cacheMired, 500)
   })
 }
+
+for (const [label, Light] of [
+  ['rgb', MerossLightRgb],
+  ['cct', MerossLightCct],
+  ['dimmer', MerossLightDimmer],
+]) {
+  it(`${label}: dragging down through 1% to 0 sends no brightness after the off command`, async () => {
+    const { light, platform } = makeLight(Light)
+    light.cacheState = true
+    light.cacheBright = 10
+    const down = light.service.getCharacteristic('Brightness').setHandler(1)
+    await new Promise(resolve => setTimeout(resolve, 50))
+    // HomeKit sends the 0 together with switching off
+    await Promise.all([
+      down,
+      light.service.getCharacteristic('On').setHandler(false),
+      light.service.getCharacteristic('Brightness').setHandler(0),
+    ])
+    const order = platform.sent.map(({ toSend }) => toSend.namespace)
+    const off = order.indexOf('Appliance.Control.ToggleX')
+    assert.notEqual(off, -1)
+    assert.deepEqual(order.slice(off + 1), [])
+    assert.deepEqual(sent(platform, 'luminance'), [])
+  })
+
+  it(`${label}: a change in the Meross app right after HomeKit's is shown once the light confirms HomeKit's`, async () => {
+    const { light } = makeLight(Light)
+    light.cacheBright = 20
+    await light.service.getCharacteristic('Brightness').setHandler(50)
+    light.applyUpdate({
+      light: { luminance: 50, capacity: 4, channel: 0 },
+    })
+    light.applyUpdate({
+      light: { luminance: 80, capacity: 4, channel: 0 },
+    })
+    assert.equal(light.cacheBright, 80)
+  })
+}
+
+for (const [label, Light] of [
+  ['rgb', MerossLightRgb],
+  ['cct', MerossLightCct],
+]) {
+  it(`${label}: a temperature change outside HomeKit is shown once the light confirms the one sent`, async () => {
+    const { light } = makeLight(Light)
+    light.cacheState = true
+    await light.service.getCharacteristic('ColorTemperature').setHandler(500)
+    light.applyUpdate({
+      light: { temperature: 1, capacity: 2, channel: 0 },
+    }) // about 500 mired
+    light.applyUpdate({
+      light: { temperature: 100, capacity: 2, channel: 0 },
+    }) // much cooler
+    assert.ok(light.cacheMired < 300)
+  })
+
+  it(`${label}: a temperature report that arrives while the send is in flight is not taken as a change outside HomeKit`, async () => {
+    const { light, platform } = makeLight(Light)
+    light.cacheState = true
+    const send = platform.sendUpdate
+    platform.sendUpdate = async (accessory, toSend) => {
+      // The light repeats the temperature it had before this command
+      light.applyUpdate({
+        light: { temperature: 34, capacity: 2, channel: 0 },
+      })
+      return send(accessory, toSend)
+    }
+    let disabled = false
+    light.alController = {
+      isAdaptiveLightingActive: () => !disabled,
+      disableAdaptiveLighting: () => (disabled = true),
+    }
+    await light.service.getCharacteristic('ColorTemperature').setHandler(500)
+    assert.equal(disabled, false)
+  })
+}
