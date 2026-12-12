@@ -223,3 +223,28 @@ for (const [label, Light] of [
     assert.equal(disabled, false)
   })
 }
+
+for (const [label, Light] of [
+  ['rgb', MerossLightRgb],
+  ['cct', MerossLightCct],
+]) {
+  it(`${label}: a confirmation that arrives while the send is in flight keeps adaptive lighting on`, async () => {
+    const { light, platform } = makeLight(Light)
+    light.cacheState = true
+    const send = platform.sendUpdate
+    platform.sendUpdate = async (accessory, toSend) => {
+      // The light confirms the new temperature before the send has finished
+      light.applyUpdate({
+        light: { temperature: toSend.payload.light.temperature, capacity: 2, channel: 0 },
+      })
+      return send(accessory, toSend)
+    }
+    let disabled = false
+    light.alController = {
+      isAdaptiveLightingActive: () => !disabled,
+      disableAdaptiveLighting: () => (disabled = true),
+    }
+    await light.service.getCharacteristic('ColorTemperature').setHandler(450)
+    assert.equal(disabled, false)
+  })
+}
