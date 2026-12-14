@@ -83,6 +83,9 @@ deviceDiffuser
     On
     Saturation
 
+deviceEnergyMonitor
+  polls every: 5s
+
 deviceFan
   polls every: 5s
   service: Fan [fan-speed]

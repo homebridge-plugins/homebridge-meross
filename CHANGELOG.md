@@ -2,6 +2,12 @@
 
 All notable changes to `@homebridge-plugins/homebridge-meross` will be documented in this file.
 
+## v10.22.1 (Pending Release)
+
+### Changed
+
+- feat: add support for the em16p energy monitor (#841)
+
 ## v10.22.0 (2026-12-13)
 
 ### Changed
