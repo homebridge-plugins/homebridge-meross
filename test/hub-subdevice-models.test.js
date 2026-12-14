@@ -76,6 +76,11 @@ describe('hub sub-device models', () => {
     expect(handlerFor('MS400')).toBe('deviceHubLeak')
   })
 
+  it('builds the MS100FH as a temperature and humidity sensor, the same as the MS100F', () => {
+    expect(platformConsts.models.hubSub).toContain('MS100FH')
+    expect(handlerFor('MS100FH')).toBe('deviceHubSensor')
+  })
+
   it('dispatches the MS130 temperature sensors (#803)', () => {
     // Listed as supported since before #803 but with no case, so an owner got
     // an accessory that did nothing at all.

@@ -7,6 +7,7 @@ All notable changes to `@homebridge-plugins/homebridge-meross` will be documente
 ### Changed
 
 - feat: add support for the em16p energy monitor (#841)
+- feat: add support for the msl320chk light strip and the ms100fh hub sensor
 
 ## v10.22.0 (2026-12-13)
 

@@ -38,6 +38,11 @@ describe('the config array for each model', () => {
     expect(getDeviceConfigKey('MSS301')).toBe('singleDevices')
   })
 
+  it('puts the msl320chk light strip with the lights', () => {
+    expect(platformConsts.models.lightRGB).toContain('MSL320CHK')
+    expect(getDeviceConfigKey('MSL320CHK')).toBe('lightDevices')
+  })
+
   it('has none for a model it does not know', () => {
     expect(getDeviceConfigKey('NOPE1')).toBeNull()
     expect(getDeviceConfigKey(undefined)).toBeNull()

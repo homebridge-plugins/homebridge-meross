@@ -798,6 +798,10 @@
                 "enum": ["MSL320C"]
               },
               {
+                "title": "MSL320CHK",
+                "enum": ["MSL320CHK"]
+              },
+              {
                 "title": "MSL320CP",
                 "enum": ["MSL320CP"]
               },
