@@ -176,3 +176,37 @@ it('refreshes the log label on rediscovery without renaming HomeKit', () => {
   assert.equal(accessory.displayName, 'Original Fan')
   assert.equal(accessory.UUID, uuid)
 })
+
+it('only logs online and offline changes in debug when device logging is off', () => {
+  const x = fixture({ name: 'Laundry Hub', disabled: true })
+  x.accessory.context.hidden = true
+
+  x.accessory.context.isOnline = false
+  x.platform.updateAccessory(x.accessory)
+  x.accessory.context.isOnline = true
+  x.platform.updateAccessory(x.accessory)
+
+  assert.equal(x.log.mock.calls.length, 0)
+  assert.equal(x.log.warn.mock.calls.length, 0)
+  assert.deepEqual(x.log.debug.mock.calls.map(call => call[2]), [
+    'has been reported [offline]',
+    'has been reported [online]',
+  ])
+})
+
+it('logs online and offline changes with the configured label by default', () => {
+  const x = fixture({ name: 'Laundry Hub' })
+  x.accessory.context.hidden = true
+
+  x.accessory.context.isOnline = false
+  x.platform.updateAccessory(x.accessory)
+  x.accessory.context.isOnline = true
+  x.platform.updateAccessory(x.accessory)
+
+  assert.deepEqual(x.log.warn.mock.calls, [
+    ['[%s] %s.', 'Laundry Hub', 'has been reported [offline]'],
+  ])
+  assert.deepEqual(x.log.mock.calls, [
+    ['[%s] %s.', 'Laundry Hub', 'has been reported [online]'],
+  ])
+})
