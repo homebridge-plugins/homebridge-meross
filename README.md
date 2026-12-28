@@ -1,5 +1,5 @@
 <p align="center">
- <a href="https://github.com/homebridge-plugins/homebridge-meross"><img alt="Homebridge Verified" src="https://raw.githubusercontent.com/homebridge-plugins/homebridge-meross/latest/branding/Homebridge_x_Meross.png" width="600px"></a>
+ <a href="https://github.com/homebridge-plugins/homebridge-meross"><img alt="homebridge-meross" src="https://raw.githubusercontent.com/homebridge-plugins/homebridge-meross/latest/branding/Homebridge_x_Meross.png" width="600px"></a>
 </p>
 <span align="center">
 
@@ -9,7 +9,7 @@ Homebridge plugin to integrate Meross devices into HomeKit
 
 [![npm](https://img.shields.io/npm/v/@homebridge-plugins/homebridge-meross/latest?label=latest)](https://www.npmjs.com/package/@homebridge-plugins/homebridge-meross)
 [![npm](https://img.shields.io/npm/v/@homebridge-plugins/homebridge-meross/beta?label=beta)](https://github.com/homebridge-plugins/homebridge-meross/wiki/Beta-Version)<br>
-[![verified-by-homebridge](https://img.shields.io/badge/homebridge-verified-blueviolet?color=%23491F59&style=flat)](https://github.com/homebridge/homebridge/wiki/Verified-Plugins)
+[![certified-by-homebridge](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/homebridge/plugins/latest/assets/badges/@homebridge-plugins/homebridge-meross.json&style=flat)](https://github.com/homebridge/plugins/wiki/Certified-by-Homebridge)
 [![hoobs-certified](https://img.shields.io/badge/hoobs-certified-yellow)](https://plugins.hoobs.org/plugin/homebridge-meross)<br>
 [![npm](https://img.shields.io/npm/dt/@homebridge-plugins/homebridge-meross)](https://www.npmjs.com/package/@homebridge-plugins/homebridge-meross)
 [![Discord](https://img.shields.io/discord/432663330281226270?color=728ED5&logo=discord&label=hb-discord)](https://discord.com/channels/432663330281226270/742733745743855627)
