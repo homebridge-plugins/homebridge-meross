@@ -10,6 +10,7 @@ All notable changes to `@homebridge-plugins/homebridge-meross` will be documente
 - fix(mqtt): never send a command later when it was already reported as failed
 - fix(heater): turn off a plug shown as a heater or cooler that is still on after a restart
 - fix(http): keep the saved login and keep trying when meross has a server problem at startup
+- fix(valve): stop homebridge from crashing when turning off a mode of a radiator valve fails
 
 ## v10.23.1 (2026-12-28)
 
