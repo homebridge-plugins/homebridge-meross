@@ -71,6 +71,7 @@
   "devDependencies": {
     "@antfu/eslint-config": "^10.0.0",
     "@vitest/coverage-v8": "^5.1.2",
+    "ajv": "^8.21.0",
     "vitest": "^5.1.2"
   }
 }

@@ -7,1865 +7,1856 @@
   "customUiPath": "./lib/homebridge-ui",
   "headerDisplay": "<p align=\"center\"><img width=\"250px\" src=\"https://raw.githubusercontent.com/homebridge-plugins/homebridge-meross/latest/branding/Homebridge_x_Meross.png\"></p><p align=\"center\">For help and support please visit our <a href=\"https://github.com/homebridge-plugins/homebridge-meross/wiki\">GitHub Wiki</a>. We hope you find this plugin useful!</p>",
   "schema": {
-    "name": {
-      "type": "string",
-      "title": "Plugin Name",
-      "default": "Meross"
-    },
-    "username": {
-      "title": "Meross Email Address",
-      "type": "string",
-      "description": "Enter the email address for your Meross account to enable cloud devices."
-    },
-    "password": {
-      "title": "Meross Password",
-      "type": "string",
-      "description": "Enter your Meross password to enable cloud devices."
-    },
-    "mfaCode": {
-      "title": "Meross MFA Code",
-      "type": "string",
-      "description": "Enter the 6 digit code from your MFA app.",
-      "maxLength": 6,
-      "condition": {
-        "functionBody": "return model.username && model.password;"
-      }
-    },
-    "showUserKey": {
-      "title": "Show Meross User Key",
-      "type": "boolean",
-      "condition": {
-        "functionBody": "return model.username && model.password;"
-      }
-    },
-    "userkey": {
-      "title": "Meross Key",
-      "type": "string",
-      "description": "Enter your Meross key to enable local devices. You don't need to enter this if you have entered your username and password above, even for local devices. For help with obtaining this value see <a href=\"https://github.com/homebridge-plugins/homebridge-meross/wiki/Local-Control\" target=\"_blank\">the wiki</a>.",
-      "minLength": 32,
-      "maxLength": 32,
-      "condition": {
-        "functionBody": "return !(model.username || model.password);"
-      }
-    },
-    "connection": {
-      "type": "string",
-      "title": "Connection Type",
-      "description": "Global setting for device connection type. This can also be set per accessory later in the config.",
-      "oneOf": [
-        {
-          "title": "Hybrid (Recommended)",
-          "enum": ["default"]
-        },
-        {
-          "title": "Force Cloud Control",
-          "enum": ["cloud"]
-        },
-        {
-          "title": "Force Local Control (with configured IPs)",
-          "enum": ["local"]
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "title": "Plugin Name",
+        "default": "Meross"
+      },
+      "username": {
+        "title": "Meross Email Address",
+        "type": "string",
+        "description": "Enter the email address for your Meross account to enable cloud devices."
+      },
+      "password": {
+        "title": "Meross Password",
+        "type": "string",
+        "description": "Enter your Meross password to enable cloud devices."
+      },
+      "mfaCode": {
+        "title": "Meross MFA Code",
+        "type": "string",
+        "description": "Enter the 6 digit code from your MFA app.",
+        "maxLength": 6,
+        "condition": {
+          "functionBody": "return model.username && model.password;"
         }
-      ],
-      "condition": {
-        "functionBody": "return (model.username && model.password);"
-      }
-    },
-    "ignoreHKNative": {
-      "type": "boolean",
-      "title": "Ignore HomeKit Native Devices",
-      "condition": {
-        "functionBody": "return (model.username && model.password);"
-      }
-    },
-    "ignoreMatter": {
-      "type": "boolean",
-      "title": "Ignore Matter Devices",
-      "condition": {
-        "functionBody": "return (model.username && model.password);"
-      }
-    },
-    "disableDeviceLogging": {
-      "type": "boolean",
-      "title": "Disable Device Logging",
-      "description": "Global logging setting for accessory status changes. If true then accessory status changes will not be logged. This can also be set per accessory later in the config."
-    },
-    "domain": {
-      "type": "string",
-      "title": "Domain",
-      "placeholder": "iotx.meross.com",
-      "description": "Used to connect to Meross API, varies by region, example: `iotx-eu.meross.com` is a possible domain in Europe - inspect API calls to figure this if needed."
-    },
-    "cloudRefreshRate": {
-      "title": "Cloud Refresh Rate",
-      "type": "integer",
-      "description": "Number of seconds between polls to cloud devices. Maximum value 600. If set to 0, 600 will be used.",
-      "placeholder": 0,
-      "maximum": 600,
-      "minimum": 0,
-      "condition": {
-        "functionBody": "return (model.username && model.password);"
-      }
-    },
-    "refreshRate": {
-      "title": "Local Refresh Rate",
-      "type": "integer",
-      "description": "Number of seconds between polls to local devices. Maximum value 600. If set to 0, 600 will be used.",
-      "maximum": 600,
-      "placeholder": 5,
-      "minimum": 0
-    },
-    "singleDevices": {
-      "type": "array",
-      "title": "Single-Channel Devices",
-      "description": "Optional settings for single-channel Meross switches/outlets.",
-      "items": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "title": "Name",
-            "description": "A label for this device, will be used as the HomeKit name if setting up a local device.",
-            "type": "string",
-            "required": true
+      },
+      "showUserKey": {
+        "title": "Show Meross User Key",
+        "type": "boolean",
+        "condition": {
+          "functionBody": "return model.username && model.password;"
+        }
+      },
+      "userkey": {
+        "title": "Meross Key",
+        "type": "string",
+        "description": "Enter your Meross key to enable local devices. You don't need to enter this if you have entered your username and password above, even for local devices. For help with obtaining this value see <a href=\"https://github.com/homebridge-plugins/homebridge-meross/wiki/Local-Control\" target=\"_blank\">the wiki</a>.",
+        "minLength": 32,
+        "maxLength": 32,
+        "condition": {
+          "functionBody": "return !(model.username || model.password);"
+        }
+      },
+      "connection": {
+        "type": "string",
+        "title": "Connection Type",
+        "description": "Global setting for device connection type. This can also be set per accessory later in the config.",
+        "oneOf": [
+          {
+            "title": "Hybrid (Recommended)",
+            "enum": ["default"]
           },
-          "serialNumber": {
-            "title": "Device UUID",
-            "description": "Device UUIDs are 32 characters long, and can be found in the Homebridge log when the plugin starts.",
-            "type": "string",
-            "minLength": 32,
-            "maxLength": 32,
-            "required": true,
-            "condition": {
-              "functionBody": "return (model.singleDevices && model.singleDevices[arrayIndices] && model.singleDevices[arrayIndices].name);"
-            }
+          {
+            "title": "Force Cloud Control",
+            "enum": ["cloud"]
           },
-          "connection": {
-            "type": "string",
-            "title": "Connection Type",
-            "oneOf": [
-              {
-                "title": "Hybrid (Default)",
-                "enum": ["default"]
-              },
-              {
-                "title": "Force Cloud Control",
-                "enum": ["cloud"]
-              },
-              {
-                "title": "Force Local Control (with configured IP)",
-                "enum": ["local"]
+          {
+            "title": "Force Local Control (with configured IPs)",
+            "enum": ["local"]
+          }
+        ],
+        "condition": {
+          "functionBody": "return (model.username && model.password);"
+        }
+      },
+      "ignoreHKNative": {
+        "type": "boolean",
+        "title": "Ignore HomeKit Native Devices",
+        "condition": {
+          "functionBody": "return (model.username && model.password);"
+        }
+      },
+      "ignoreMatter": {
+        "type": "boolean",
+        "title": "Ignore Matter Devices",
+        "condition": {
+          "functionBody": "return (model.username && model.password);"
+        }
+      },
+      "disableDeviceLogging": {
+        "type": "boolean",
+        "title": "Disable Device Logging",
+        "description": "Global logging setting for accessory status changes. If true then accessory status changes will not be logged. This can also be set per accessory later in the config."
+      },
+      "domain": {
+        "type": "string",
+        "title": "Domain",
+        "placeholder": "iotx.meross.com",
+        "description": "Used to connect to Meross API, varies by region, example: `iotx-eu.meross.com` is a possible domain in Europe - inspect API calls to figure this if needed."
+      },
+      "cloudRefreshRate": {
+        "title": "Cloud Refresh Rate",
+        "type": "integer",
+        "description": "Number of seconds between polls to cloud devices. Maximum value 600. If set to 0, 600 will be used.",
+        "placeholder": 0,
+        "maximum": 600,
+        "minimum": 0,
+        "condition": {
+          "functionBody": "return (model.username && model.password);"
+        }
+      },
+      "refreshRate": {
+        "title": "Local Refresh Rate",
+        "type": "integer",
+        "description": "Number of seconds between polls to local devices. Maximum value 600. If set to 0, 600 will be used.",
+        "maximum": 600,
+        "placeholder": 5,
+        "minimum": 0
+      },
+      "singleDevices": {
+        "type": "array",
+        "title": "Single-Channel Devices",
+        "description": "Optional settings for single-channel Meross switches/outlets.",
+        "items": {
+          "type": "object",
+          "required": ["name", "serialNumber"],
+          "properties": {
+            "name": {
+              "title": "Name",
+              "description": "A label for this device, will be used as the HomeKit name if setting up a local device.",
+              "type": "string"
+            },
+            "serialNumber": {
+              "title": "Device UUID",
+              "description": "Device UUIDs are 32 characters long, and can be found in the Homebridge log when the plugin starts.",
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 32,
+              "condition": {
+                "functionBody": "return (model.singleDevices && model.singleDevices[arrayIndices] && model.singleDevices[arrayIndices].name);"
               }
-            ],
-            "condition": {
-              "functionBody": "return (model.singleDevices && model.singleDevices[arrayIndices] && model.singleDevices[arrayIndices].serialNumber && model.singleDevices[arrayIndices].serialNumber.length === 32 && !model.singleDevices[arrayIndices].ignoreDevice && model.username && model.password);"
-            }
-          },
-          "deviceUrl": {
-            "title": "Device IP",
-            "description": "Enter the IP address of this device for local connection.",
-            "type": "string",
-            "format": "ipv4",
-            "condition": {
-              "functionBody": "return (model.singleDevices && model.singleDevices[arrayIndices] && model.singleDevices[arrayIndices].serialNumber && model.singleDevices[arrayIndices].serialNumber.length === 32 && ((!model.username && !model.password && model.userkey) || (model.username && model.password && ((model.connection === 'local' && [undefined, 'local'].includes(model.singleDevices[arrayIndices].connection)) || (model.connection !== 'local' && model.singleDevices[arrayIndices].connection === 'local')))));"
-            }
-          },
-          "ignoreDevice": {
-            "type": "boolean",
-            "title": "Hide From HomeKit",
-            "description": "If true, this accessory will be removed and ignored from HomeKit.",
-            "condition": {
-              "functionBody": "return (model.singleDevices && model.singleDevices[arrayIndices] && model.singleDevices[arrayIndices].serialNumber && model.singleDevices[arrayIndices].serialNumber.length === 32);"
-            }
-          },
-          "model": {
-            "title": "Model",
-            "description": "The model of this device.",
-            "type": "string",
-            "oneOf": [
-              {
-                "title": "MSS100",
-                "enum": ["MSS100"]
-              },
-              {
-                "title": "MSS105",
-                "enum": ["MSS105"]
-              },
-              {
-                "title": "MSS110",
-                "enum": ["MSS110"]
-              },
-              {
-                "title": "MSS115",
-                "enum": ["MSS115"]
-              },
-              {
-                "title": "MSS110C",
-                "enum": ["MSS110C"]
-              },
-              {
-                "title": "MSS110NR",
-                "enum": ["MSS110NR"]
-              },
-              {
-                "title": "MSS110R",
-                "enum": ["MSS110R"]
-              },
-              {
-                "title": "MSS110RTL",
-                "enum": ["MSS110RTL"]
-              },
-              {
-                "title": "MSS1101",
-                "enum": ["MSS1101"]
-              },
-              {
-                "title": "MSS1102",
-                "enum": ["MSS1102"]
-              },
-              {
-                "title": "MSS210",
-                "enum": ["MSS210"]
-              },
-              {
-                "title": "MSS210N",
-                "enum": ["MSS210N"]
-              },
-              {
-                "title": "MSS210P",
-                "enum": ["MSS210P"]
-              },
-              {
-                "title": "MSS210R",
-                "enum": ["MSS210R"]
-              },
-              {
-                "title": "MSS210RTL",
-                "enum": ["MSS210RTL"]
-              },
-              {
-                "title": "MSS301",
-                "enum": ["MSS301"]
-              },
-              {
-                "title": "MSS305",
-                "enum": ["MSS305"]
-              },
-              {
-                "title": "MSS310",
-                "enum": ["MSS310"]
-              },
-              {
-                "title": "MSS310H",
-                "enum": ["MSS310H"]
-              },
-              {
-                "title": "MSS310R",
-                "enum": ["MSS310R"]
-              },
-              {
-                "title": "MSS310X",
-                "enum": ["MSS310X"]
-              },
-              {
-                "title": "MSS315",
-                "enum": ["MSS315"]
-              },
-              {
-                "title": "MSS510",
-                "enum": ["MSS510"]
-              },
-              {
-                "title": "MSS510H",
-                "enum": ["MSS510H"]
-              },
-              {
-                "title": "MSS510K",
-                "enum": ["MSS510K"]
-              },
-              {
-                "title": "MSS510M",
-                "enum": ["MSS510M"]
-              },
-              {
-                "title": "MSS510S",
-                "enum": ["MSS510S"]
-              },
-              {
-                "title": "MSS510X",
-                "enum": ["MSS510X"]
-              },
-              {
-                "title": "MSS510XR",
-                "enum": ["MSS510XR"]
-              },
-              {
-                "title": "MSS550",
-                "enum": ["MSS550"]
-              },
-              {
-                "title": "MSS550K",
-                "enum": ["MSS550K"]
-              },
-              {
-                "title": "MSS550L",
-                "enum": ["MSS550L"]
-              },
-              {
-                "title": "MSS550X",
-                "enum": ["MSS550X"]
-              },
-              {
-                "title": "MSS5X0",
-                "enum": ["MSS5X0"]
-              },
-              {
-                "title": "MSS710",
-                "enum": ["MSS710"]
-              },
-              {
-                "title": "MSS710R",
-                "enum": ["MSS710R"]
-              },
-              {
-                "title": "MSS810",
-                "enum": ["MSS810"]
-              },
-              {
-                "title": "MSS815",
-                "enum": ["MSS815"]
-              },
-              {
-                "title": "P11",
-                "enum": ["P11"]
-              },
-              {
-                "title": "R10",
-                "enum": ["R10"]
-              },
-              {
-                "title": "R11",
-                "enum": ["R11"]
+            },
+            "connection": {
+              "type": "string",
+              "title": "Connection Type",
+              "oneOf": [
+                {
+                  "title": "Hybrid (Default)",
+                  "enum": ["default"]
+                },
+                {
+                  "title": "Force Cloud Control",
+                  "enum": ["cloud"]
+                },
+                {
+                  "title": "Force Local Control (with configured IP)",
+                  "enum": ["local"]
+                }
+              ],
+              "condition": {
+                "functionBody": "return (model.singleDevices && model.singleDevices[arrayIndices] && model.singleDevices[arrayIndices].serialNumber && model.singleDevices[arrayIndices].serialNumber.length === 32 && !model.singleDevices[arrayIndices].ignoreDevice && model.username && model.password);"
               }
-            ],
-            "condition": {
-              "functionBody": "return (model.singleDevices && model.singleDevices[arrayIndices] && model.singleDevices[arrayIndices].serialNumber && model.singleDevices[arrayIndices].serialNumber.length === 32 && !model.singleDevices[arrayIndices].ignoreDevice && !model.username && !model.password && model.userkey);"
-            }
-          },
-          "showAs": {
-            "type": "string",
-            "title": "Show As",
-            "oneOf": [
-              {
-                "title": "Switch (Default)",
-                "enum": ["default"]
-              },
-              {
-                "title": "Outlet",
-                "enum": ["outlet"]
-              },
-              {
-                "title": "Air Purifier",
-                "enum": ["purifier"]
-              },
-              {
-                "title": "1 Heater",
-                "enum": ["heater"]
-              },
-              {
-                "title": "1 Cooler",
-                "enum": ["cooler"]
+            },
+            "deviceUrl": {
+              "title": "Device IP",
+              "description": "Enter the IP address of this device for local connection.",
+              "type": "string",
+              "format": "ipv4",
+              "condition": {
+                "functionBody": "return (model.singleDevices && model.singleDevices[arrayIndices] && model.singleDevices[arrayIndices].serialNumber && model.singleDevices[arrayIndices].serialNumber.length === 32 && ((!model.username && !model.password && model.userkey) || (model.username && model.password && ((model.connection === 'local' && [undefined, 'local'].includes(model.singleDevices[arrayIndices].connection)) || (model.connection !== 'local' && model.singleDevices[arrayIndices].connection === 'local')))));"
               }
-            ],
-            "condition": {
-              "functionBody": "return (model.singleDevices && model.singleDevices[arrayIndices] && model.singleDevices[arrayIndices].serialNumber && model.singleDevices[arrayIndices].serialNumber.length === 32 && !model.singleDevices[arrayIndices].ignoreDevice);"
-            }
-          },
-          "inUsePowerThreshold": {
-            "type": "integer",
-            "title": "'In Use' Threshold",
-            "description": "HomeKit will set the 'In Use' status of outlet devices to true when the wattage is above this number. Only applies to models that support power readings. Must be 0 or more.",
-            "placeholder": 0,
-            "minimum": 0,
-            "condition": {
-              "functionBody": "return (model.singleDevices && model.singleDevices[arrayIndices] && model.singleDevices[arrayIndices].serialNumber && model.singleDevices[arrayIndices].serialNumber.length === 32 && !model.singleDevices[arrayIndices].ignoreDevice);"
-            }
-          },
-          "temperatureSource": {
-            "type": "string",
-            "title": "Temperature Sensor ID",
-            "description": "Enter a Meross, eWeLink or Govee device ID which provides a current temperature reading.",
-            "condition": {
-              "functionBody": "return (model.singleDevices && model.singleDevices[arrayIndices] && model.singleDevices[arrayIndices].serialNumber && model.singleDevices[arrayIndices].serialNumber.length === 32 && ['heater', 'cooler'].includes(model.singleDevices[arrayIndices].showAs) && !model.singleDevices[arrayIndices].ignoreDevice);"
-            }
-          },
-          "firmwareRevision": {
-            "title": "Firmware Version",
-            "type": "string",
-            "description": "For local devices, HomeKit will show this as the firmware version.",
-            "condition": {
-              "functionBody": "return (model.singleDevices && model.singleDevices[arrayIndices] && model.singleDevices[arrayIndices].serialNumber && model.singleDevices[arrayIndices].serialNumber.length === 32 && !model.singleDevices[arrayIndices].ignoreDevice && model.singleDevices[arrayIndices].deviceUrl);"
-            }
-          },
-          "userkey": {
-            "title": "Device (User) Key",
-            "type": "string",
-            "description": "Override the user key for this device if it is registered to a different Meross account.",
-            "condition": {
-              "functionBody": "return (model.singleDevices && model.singleDevices[arrayIndices] && model.singleDevices[arrayIndices].serialNumber && model.singleDevices[arrayIndices].serialNumber.length === 32 && !model.singleDevices[arrayIndices].ignoreDevice && model.singleDevices[arrayIndices].deviceUrl);"
+            },
+            "ignoreDevice": {
+              "type": "boolean",
+              "title": "Hide From HomeKit",
+              "description": "If true, this accessory will be removed and ignored from HomeKit.",
+              "condition": {
+                "functionBody": "return (model.singleDevices && model.singleDevices[arrayIndices] && model.singleDevices[arrayIndices].serialNumber && model.singleDevices[arrayIndices].serialNumber.length === 32);"
+              }
+            },
+            "model": {
+              "title": "Model",
+              "description": "The model of this device.",
+              "type": "string",
+              "oneOf": [
+                {
+                  "title": "MSS100",
+                  "enum": ["MSS100"]
+                },
+                {
+                  "title": "MSS105",
+                  "enum": ["MSS105"]
+                },
+                {
+                  "title": "MSS110",
+                  "enum": ["MSS110"]
+                },
+                {
+                  "title": "MSS115",
+                  "enum": ["MSS115"]
+                },
+                {
+                  "title": "MSS110C",
+                  "enum": ["MSS110C"]
+                },
+                {
+                  "title": "MSS110NR",
+                  "enum": ["MSS110NR"]
+                },
+                {
+                  "title": "MSS110R",
+                  "enum": ["MSS110R"]
+                },
+                {
+                  "title": "MSS110RTL",
+                  "enum": ["MSS110RTL"]
+                },
+                {
+                  "title": "MSS1101",
+                  "enum": ["MSS1101"]
+                },
+                {
+                  "title": "MSS1102",
+                  "enum": ["MSS1102"]
+                },
+                {
+                  "title": "MSS210",
+                  "enum": ["MSS210"]
+                },
+                {
+                  "title": "MSS210N",
+                  "enum": ["MSS210N"]
+                },
+                {
+                  "title": "MSS210P",
+                  "enum": ["MSS210P"]
+                },
+                {
+                  "title": "MSS210R",
+                  "enum": ["MSS210R"]
+                },
+                {
+                  "title": "MSS210RTL",
+                  "enum": ["MSS210RTL"]
+                },
+                {
+                  "title": "MSS301",
+                  "enum": ["MSS301"]
+                },
+                {
+                  "title": "MSS305",
+                  "enum": ["MSS305"]
+                },
+                {
+                  "title": "MSS310",
+                  "enum": ["MSS310"]
+                },
+                {
+                  "title": "MSS310H",
+                  "enum": ["MSS310H"]
+                },
+                {
+                  "title": "MSS310R",
+                  "enum": ["MSS310R"]
+                },
+                {
+                  "title": "MSS310X",
+                  "enum": ["MSS310X"]
+                },
+                {
+                  "title": "MSS315",
+                  "enum": ["MSS315"]
+                },
+                {
+                  "title": "MSS510",
+                  "enum": ["MSS510"]
+                },
+                {
+                  "title": "MSS510H",
+                  "enum": ["MSS510H"]
+                },
+                {
+                  "title": "MSS510K",
+                  "enum": ["MSS510K"]
+                },
+                {
+                  "title": "MSS510M",
+                  "enum": ["MSS510M"]
+                },
+                {
+                  "title": "MSS510S",
+                  "enum": ["MSS510S"]
+                },
+                {
+                  "title": "MSS510X",
+                  "enum": ["MSS510X"]
+                },
+                {
+                  "title": "MSS510XR",
+                  "enum": ["MSS510XR"]
+                },
+                {
+                  "title": "MSS550",
+                  "enum": ["MSS550"]
+                },
+                {
+                  "title": "MSS550K",
+                  "enum": ["MSS550K"]
+                },
+                {
+                  "title": "MSS550L",
+                  "enum": ["MSS550L"]
+                },
+                {
+                  "title": "MSS550X",
+                  "enum": ["MSS550X"]
+                },
+                {
+                  "title": "MSS5X0",
+                  "enum": ["MSS5X0"]
+                },
+                {
+                  "title": "MSS710",
+                  "enum": ["MSS710"]
+                },
+                {
+                  "title": "MSS710R",
+                  "enum": ["MSS710R"]
+                },
+                {
+                  "title": "MSS810",
+                  "enum": ["MSS810"]
+                },
+                {
+                  "title": "MSS815",
+                  "enum": ["MSS815"]
+                },
+                {
+                  "title": "P11",
+                  "enum": ["P11"]
+                },
+                {
+                  "title": "R10",
+                  "enum": ["R10"]
+                },
+                {
+                  "title": "R11",
+                  "enum": ["R11"]
+                }
+              ],
+              "condition": {
+                "functionBody": "return (model.singleDevices && model.singleDevices[arrayIndices] && model.singleDevices[arrayIndices].serialNumber && model.singleDevices[arrayIndices].serialNumber.length === 32 && !model.singleDevices[arrayIndices].ignoreDevice && !model.username && !model.password && model.userkey);"
+              }
+            },
+            "showAs": {
+              "type": "string",
+              "title": "Show As",
+              "oneOf": [
+                {
+                  "title": "Switch (Default)",
+                  "enum": ["default"]
+                },
+                {
+                  "title": "Outlet",
+                  "enum": ["outlet"]
+                },
+                {
+                  "title": "Air Purifier",
+                  "enum": ["purifier"]
+                },
+                {
+                  "title": "1 Heater",
+                  "enum": ["heater"]
+                },
+                {
+                  "title": "1 Cooler",
+                  "enum": ["cooler"]
+                }
+              ],
+              "condition": {
+                "functionBody": "return (model.singleDevices && model.singleDevices[arrayIndices] && model.singleDevices[arrayIndices].serialNumber && model.singleDevices[arrayIndices].serialNumber.length === 32 && !model.singleDevices[arrayIndices].ignoreDevice);"
+              }
+            },
+            "inUsePowerThreshold": {
+              "type": "integer",
+              "title": "'In Use' Threshold",
+              "description": "HomeKit will set the 'In Use' status of outlet devices to true when the wattage is above this number. Only applies to models that support power readings. Must be 0 or more.",
+              "placeholder": 0,
+              "minimum": 0,
+              "condition": {
+                "functionBody": "return (model.singleDevices && model.singleDevices[arrayIndices] && model.singleDevices[arrayIndices].serialNumber && model.singleDevices[arrayIndices].serialNumber.length === 32 && !model.singleDevices[arrayIndices].ignoreDevice);"
+              }
+            },
+            "temperatureSource": {
+              "type": "string",
+              "title": "Temperature Sensor ID",
+              "description": "Enter a Meross, eWeLink or Govee device ID which provides a current temperature reading.",
+              "condition": {
+                "functionBody": "return (model.singleDevices && model.singleDevices[arrayIndices] && model.singleDevices[arrayIndices].serialNumber && model.singleDevices[arrayIndices].serialNumber.length === 32 && ['heater', 'cooler'].includes(model.singleDevices[arrayIndices].showAs) && !model.singleDevices[arrayIndices].ignoreDevice);"
+              }
+            },
+            "firmwareRevision": {
+              "title": "Firmware Version",
+              "type": "string",
+              "description": "For local devices, HomeKit will show this as the firmware version.",
+              "condition": {
+                "functionBody": "return (model.singleDevices && model.singleDevices[arrayIndices] && model.singleDevices[arrayIndices].serialNumber && model.singleDevices[arrayIndices].serialNumber.length === 32 && !model.singleDevices[arrayIndices].ignoreDevice && model.singleDevices[arrayIndices].deviceUrl);"
+              }
+            },
+            "userkey": {
+              "title": "Device (User) Key",
+              "type": "string",
+              "description": "Override the user key for this device if it is registered to a different Meross account.",
+              "condition": {
+                "functionBody": "return (model.singleDevices && model.singleDevices[arrayIndices] && model.singleDevices[arrayIndices].serialNumber && model.singleDevices[arrayIndices].serialNumber.length === 32 && !model.singleDevices[arrayIndices].ignoreDevice && model.singleDevices[arrayIndices].deviceUrl);"
+              }
             }
           }
         }
-      }
-    },
-    "multiDevices": {
-      "type": "array",
-      "title": "Multi-Channel Devices",
-      "description": "Optional settings for multi-channel Meross switches and outlets.",
-      "items": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "title": "Name",
-            "description": "A label for this device, will be used as the HomeKit name if setting up a local device.",
-            "type": "string",
-            "required": true
-          },
-          "serialNumber": {
-            "title": "Device UUID",
-            "description": "Device UUIDs are 32 characters long, and can be found in the Homebridge log when the plugin starts.",
-            "type": "string",
-            "minLength": 32,
-            "maxLength": 32,
-            "required": true,
-            "condition": {
-              "functionBody": "return (model.multiDevices && model.multiDevices[arrayIndices] && model.multiDevices[arrayIndices].name);"
-            }
-          },
-          "connection": {
-            "type": "string",
-            "title": "Connection Type",
-            "oneOf": [
-              {
-                "title": "Hybrid (Default)",
-                "enum": ["default"]
-              },
-              {
-                "title": "Force Cloud Control",
-                "enum": ["cloud"]
-              },
-              {
-                "title": "Force Local Control (with configured IP)",
-                "enum": ["local"]
+      },
+      "multiDevices": {
+        "type": "array",
+        "title": "Multi-Channel Devices",
+        "description": "Optional settings for multi-channel Meross switches and outlets.",
+        "items": {
+          "type": "object",
+          "required": ["name", "serialNumber"],
+          "properties": {
+            "name": {
+              "title": "Name",
+              "description": "A label for this device, will be used as the HomeKit name if setting up a local device.",
+              "type": "string"
+            },
+            "serialNumber": {
+              "title": "Device UUID",
+              "description": "Device UUIDs are 32 characters long, and can be found in the Homebridge log when the plugin starts.",
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 32,
+              "condition": {
+                "functionBody": "return (model.multiDevices && model.multiDevices[arrayIndices] && model.multiDevices[arrayIndices].name);"
               }
-            ],
-            "condition": {
-              "functionBody": "return (model.multiDevices && model.multiDevices[arrayIndices] && model.multiDevices[arrayIndices].serialNumber && model.multiDevices[arrayIndices].serialNumber.length === 32 && !model.multiDevices[arrayIndices].ignoreDevice && model.username && model.password);"
-            }
-          },
-          "deviceUrl": {
-            "title": "Device IP",
-            "description": "Enter the IP address of this device for local connection.",
-            "type": "string",
-            "format": "ipv4",
-            "condition": {
-              "functionBody": "return (model.multiDevices && model.multiDevices[arrayIndices] && model.multiDevices[arrayIndices].serialNumber && model.multiDevices[arrayIndices].serialNumber.length === 32 && ((!model.username && !model.password && model.userkey) || (model.username && model.password && ((model.connection === 'local' && [undefined, 'local'].includes(model.multiDevices[arrayIndices].connection)) || (model.connection !== 'local' && model.multiDevices[arrayIndices].connection === 'local')))));"
-            }
-          },
-          "ignoreDevice": {
-            "type": "boolean",
-            "title": "Hide From HomeKit",
-            "description": "If true, this accessory will be removed and ignored from HomeKit.",
-            "condition": {
-              "functionBody": "return (model.multiDevices && model.multiDevices[arrayIndices] && model.multiDevices[arrayIndices].serialNumber && model.multiDevices[arrayIndices].serialNumber.length === 32);"
-            }
-          },
-          "model": {
-            "title": "Model",
-            "description": "The model of this device.",
-            "type": "string",
-            "oneOf": [
-              {
-                "title": "MSP843P",
-                "enum": ["MSP843P"]
-              },
-              {
-                "title": "MSP844",
-                "enum": ["MSP844"]
-              },
-              {
-                "title": "MSS120",
-                "enum": ["MSS120"]
-              },
-              {
-                "title": "MSS120B",
-                "enum": ["MSS120B"]
-              },
-              {
-                "title": "MSS120BR",
-                "enum": ["MSS120BR"]
-              },
-              {
-                "title": "MSS420",
-                "enum": ["MSS420"]
-              },
-              {
-                "title": "MSS420F",
-                "enum": ["MSS420F"]
-              },
-              {
-                "title": "MSS425",
-                "enum": ["MSS425"]
-              },
-              {
-                "title": "MSS425E/SP425EW",
-                "enum": ["MSS425E"]
-              },
-              {
-                "title": "MSS425ER",
-                "enum": ["MSS425ER"]
-              },
-              {
-                "title": "MSS425EX",
-                "enum": ["MSS425EX"]
-              },
-              {
-                "title": "PSX340",
-                "enum": ["PSX340"]
-              },
-              {
-                "title": "MSS425F/SP425FW",
-                "enum": ["MSS425F"]
-              },
-              {
-                "title": "MSS425FC",
-                "enum": ["MSS425FC"]
-              },
-              {
-                "title": "MSS426",
-                "enum": ["MSS426"]
-              },
-              {
-                "title": "MSS426F",
-                "enum": ["MSS426F"]
-              },
-              {
-                "title": "MSS426S",
-                "enum": ["MSS426S"]
-              },
-              {
-                "title": "MSS530",
-                "enum": ["MSS530"]
-              },
-              {
-                "title": "MSS530H",
-                "enum": ["MSS530H"]
-              },
-              {
-                "title": "MSS620",
-                "enum": ["MSS620"]
-              },
-              {
-                "title": "MSS620B",
-                "enum": ["MSS620B"]
-              },
-              {
-                "title": "MSS620BR",
-                "enum": ["MSS620BR"]
-              },
-              {
-                "title": "MSS620R",
-                "enum": ["MSS620R"]
-              },
-              {
-                "title": "MSS620S",
-                "enum": ["MSS620S"]
-              },
-              {
-                "title": "MSS630",
-                "enum": ["MSS630"]
-              },
-              {
-                "title": "MOP320",
-                "enum": ["MOP320"]
-              },
-              {
-                "title": "R21",
-                "enum": ["R21"]
-              },
-              {
-                "title": "EM16P",
-                "enum": ["EM16P"]
+            },
+            "connection": {
+              "type": "string",
+              "title": "Connection Type",
+              "oneOf": [
+                {
+                  "title": "Hybrid (Default)",
+                  "enum": ["default"]
+                },
+                {
+                  "title": "Force Cloud Control",
+                  "enum": ["cloud"]
+                },
+                {
+                  "title": "Force Local Control (with configured IP)",
+                  "enum": ["local"]
+                }
+              ],
+              "condition": {
+                "functionBody": "return (model.multiDevices && model.multiDevices[arrayIndices] && model.multiDevices[arrayIndices].serialNumber && model.multiDevices[arrayIndices].serialNumber.length === 32 && !model.multiDevices[arrayIndices].ignoreDevice && model.username && model.password);"
               }
-            ],
-            "condition": {
-              "functionBody": "return (model.multiDevices && model.multiDevices[arrayIndices] && model.multiDevices[arrayIndices].serialNumber && model.multiDevices[arrayIndices].serialNumber.length === 32 && !model.multiDevices[arrayIndices].ignoreDevice && !model.username && !model.password && model.userkey);"
-            }
-          },
-          "showAs": {
-            "type": "string",
-            "title": "Show As",
-            "oneOf": [
-              {
-                "title": "Switches (Default)",
-                "enum": ["default"]
-              },
-              {
-                "title": "Outlets",
-                "enum": ["outlet"]
-              },
-              {
-                "title": "Power Strip",
-                "enum": ["power-strip"]
+            },
+            "deviceUrl": {
+              "title": "Device IP",
+              "description": "Enter the IP address of this device for local connection.",
+              "type": "string",
+              "format": "ipv4",
+              "condition": {
+                "functionBody": "return (model.multiDevices && model.multiDevices[arrayIndices] && model.multiDevices[arrayIndices].serialNumber && model.multiDevices[arrayIndices].serialNumber.length === 32 && ((!model.username && !model.password && model.userkey) || (model.username && model.password && ((model.connection === 'local' && [undefined, 'local'].includes(model.multiDevices[arrayIndices].connection)) || (model.connection !== 'local' && model.multiDevices[arrayIndices].connection === 'local')))));"
               }
-            ],
-            "condition": {
-              "functionBody": "return (model.multiDevices && model.multiDevices[arrayIndices] && model.multiDevices[arrayIndices].serialNumber && model.multiDevices[arrayIndices].serialNumber.length === 32 && !model.multiDevices[arrayIndices].ignoreDevice);"
-            }
-          },
-          "hideChannels": {
-            "type": "string",
-            "title": "Hide Channels",
-            "description": "A comma separated list of channels to hide for this device. Use '0' to hide the 'All On/Off' accessory. For example '0' or '0,1,2'. For the EM16P energy monitor, use its channel numbers from 1 to 18.",
-            "condition": {
-              "functionBody": "return (model.multiDevices && model.multiDevices[arrayIndices] && model.multiDevices[arrayIndices].serialNumber && model.multiDevices[arrayIndices].serialNumber.length === 32 && (!model.multiDevices[arrayIndices].showAs || model.multiDevices[arrayIndices].showAs !== 'power-strip') && !model.multiDevices[arrayIndices].ignoreDevice);"
-            }
-          },
-          "inUsePowerThreshold": {
-            "type": "integer",
-            "title": "'In Use' Threshold",
-            "description": "Only applies to the EM16P energy monitor. A channel's tile shows as on and 'In Use' when its wattage is above this number. Must be 0 or more.",
-            "placeholder": 0,
-            "minimum": 0,
-            "condition": {
-              "functionBody": "return (model.multiDevices && model.multiDevices[arrayIndices] && model.multiDevices[arrayIndices].serialNumber && model.multiDevices[arrayIndices].serialNumber.length === 32 && !model.multiDevices[arrayIndices].ignoreDevice);"
-            }
-          },
-          "firmwareRevision": {
-            "title": "Firmware Version",
-            "type": "string",
-            "description": "For local devices, HomeKit will show this as the firmware version.",
-            "condition": {
-              "functionBody": "return (model.multiDevices && model.multiDevices[arrayIndices] && model.multiDevices[arrayIndices].serialNumber && model.multiDevices[arrayIndices].serialNumber.length === 32 && !model.multiDevices[arrayIndices].ignoreDevice && model.multiDevices[arrayIndices].deviceUrl);"
-            }
-          },
-          "userkey": {
-            "title": "Device (User) Key",
-            "type": "string",
-            "description": "Override the user key for this device if it is registered to a different Meross account.",
-            "condition": {
-              "functionBody": "return (model.multiDevices && model.multiDevices[arrayIndices] && model.multiDevices[arrayIndices].serialNumber && model.multiDevices[arrayIndices].serialNumber.length === 32 && !model.multiDevices[arrayIndices].ignoreDevice && model.multiDevices[arrayIndices].deviceUrl);"
+            },
+            "ignoreDevice": {
+              "type": "boolean",
+              "title": "Hide From HomeKit",
+              "description": "If true, this accessory will be removed and ignored from HomeKit.",
+              "condition": {
+                "functionBody": "return (model.multiDevices && model.multiDevices[arrayIndices] && model.multiDevices[arrayIndices].serialNumber && model.multiDevices[arrayIndices].serialNumber.length === 32);"
+              }
+            },
+            "model": {
+              "title": "Model",
+              "description": "The model of this device.",
+              "type": "string",
+              "oneOf": [
+                {
+                  "title": "MSP843P",
+                  "enum": ["MSP843P"]
+                },
+                {
+                  "title": "MSP844",
+                  "enum": ["MSP844"]
+                },
+                {
+                  "title": "MSS120",
+                  "enum": ["MSS120"]
+                },
+                {
+                  "title": "MSS120B",
+                  "enum": ["MSS120B"]
+                },
+                {
+                  "title": "MSS120BR",
+                  "enum": ["MSS120BR"]
+                },
+                {
+                  "title": "MSS420",
+                  "enum": ["MSS420"]
+                },
+                {
+                  "title": "MSS420F",
+                  "enum": ["MSS420F"]
+                },
+                {
+                  "title": "MSS425",
+                  "enum": ["MSS425"]
+                },
+                {
+                  "title": "MSS425E/SP425EW",
+                  "enum": ["MSS425E"]
+                },
+                {
+                  "title": "MSS425ER",
+                  "enum": ["MSS425ER"]
+                },
+                {
+                  "title": "MSS425EX",
+                  "enum": ["MSS425EX"]
+                },
+                {
+                  "title": "PSX340",
+                  "enum": ["PSX340"]
+                },
+                {
+                  "title": "MSS425F/SP425FW",
+                  "enum": ["MSS425F"]
+                },
+                {
+                  "title": "MSS425FC",
+                  "enum": ["MSS425FC"]
+                },
+                {
+                  "title": "MSS426",
+                  "enum": ["MSS426"]
+                },
+                {
+                  "title": "MSS426F",
+                  "enum": ["MSS426F"]
+                },
+                {
+                  "title": "MSS426S",
+                  "enum": ["MSS426S"]
+                },
+                {
+                  "title": "MSS530",
+                  "enum": ["MSS530"]
+                },
+                {
+                  "title": "MSS530H",
+                  "enum": ["MSS530H"]
+                },
+                {
+                  "title": "MSS620",
+                  "enum": ["MSS620"]
+                },
+                {
+                  "title": "MSS620B",
+                  "enum": ["MSS620B"]
+                },
+                {
+                  "title": "MSS620BR",
+                  "enum": ["MSS620BR"]
+                },
+                {
+                  "title": "MSS620R",
+                  "enum": ["MSS620R"]
+                },
+                {
+                  "title": "MSS620S",
+                  "enum": ["MSS620S"]
+                },
+                {
+                  "title": "MSS630",
+                  "enum": ["MSS630"]
+                },
+                {
+                  "title": "MOP320",
+                  "enum": ["MOP320"]
+                },
+                {
+                  "title": "R21",
+                  "enum": ["R21"]
+                },
+                {
+                  "title": "EM16P",
+                  "enum": ["EM16P"]
+                }
+              ],
+              "condition": {
+                "functionBody": "return (model.multiDevices && model.multiDevices[arrayIndices] && model.multiDevices[arrayIndices].serialNumber && model.multiDevices[arrayIndices].serialNumber.length === 32 && !model.multiDevices[arrayIndices].ignoreDevice && !model.username && !model.password && model.userkey);"
+              }
+            },
+            "showAs": {
+              "type": "string",
+              "title": "Show As",
+              "oneOf": [
+                {
+                  "title": "Switches (Default)",
+                  "enum": ["default"]
+                },
+                {
+                  "title": "Outlets",
+                  "enum": ["outlet"]
+                },
+                {
+                  "title": "Power Strip",
+                  "enum": ["power-strip"]
+                }
+              ],
+              "condition": {
+                "functionBody": "return (model.multiDevices && model.multiDevices[arrayIndices] && model.multiDevices[arrayIndices].serialNumber && model.multiDevices[arrayIndices].serialNumber.length === 32 && !model.multiDevices[arrayIndices].ignoreDevice);"
+              }
+            },
+            "hideChannels": {
+              "type": "string",
+              "title": "Hide Channels",
+              "description": "A comma separated list of channels to hide for this device. Use '0' to hide the 'All On/Off' accessory. For example '0' or '0,1,2'. For the EM16P energy monitor, use its channel numbers from 1 to 18.",
+              "condition": {
+                "functionBody": "return (model.multiDevices && model.multiDevices[arrayIndices] && model.multiDevices[arrayIndices].serialNumber && model.multiDevices[arrayIndices].serialNumber.length === 32 && (!model.multiDevices[arrayIndices].showAs || model.multiDevices[arrayIndices].showAs !== 'power-strip') && !model.multiDevices[arrayIndices].ignoreDevice);"
+              }
+            },
+            "inUsePowerThreshold": {
+              "type": "integer",
+              "title": "'In Use' Threshold",
+              "description": "Only applies to the EM16P energy monitor. A channel's tile shows as on and 'In Use' when its wattage is above this number. Must be 0 or more.",
+              "placeholder": 0,
+              "minimum": 0,
+              "condition": {
+                "functionBody": "return (model.multiDevices && model.multiDevices[arrayIndices] && model.multiDevices[arrayIndices].serialNumber && model.multiDevices[arrayIndices].serialNumber.length === 32 && !model.multiDevices[arrayIndices].ignoreDevice);"
+              }
+            },
+            "firmwareRevision": {
+              "title": "Firmware Version",
+              "type": "string",
+              "description": "For local devices, HomeKit will show this as the firmware version.",
+              "condition": {
+                "functionBody": "return (model.multiDevices && model.multiDevices[arrayIndices] && model.multiDevices[arrayIndices].serialNumber && model.multiDevices[arrayIndices].serialNumber.length === 32 && !model.multiDevices[arrayIndices].ignoreDevice && model.multiDevices[arrayIndices].deviceUrl);"
+              }
+            },
+            "userkey": {
+              "title": "Device (User) Key",
+              "type": "string",
+              "description": "Override the user key for this device if it is registered to a different Meross account.",
+              "condition": {
+                "functionBody": "return (model.multiDevices && model.multiDevices[arrayIndices] && model.multiDevices[arrayIndices].serialNumber && model.multiDevices[arrayIndices].serialNumber.length === 32 && !model.multiDevices[arrayIndices].ignoreDevice && model.multiDevices[arrayIndices].deviceUrl);"
+              }
             }
           }
         }
-      }
-    },
-    "lightDevices": {
-      "type": "array",
-      "title": "Light Devices",
-      "description": "Optional settings for Meross light dimmers/bulbs/strips.",
-      "items": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "title": "Name",
-            "description": "A label for this device, will be used as the HomeKit name if setting up a local device.",
-            "type": "string",
-            "required": true
-          },
-          "serialNumber": {
-            "title": "Device UUID",
-            "description": "Device UUIDs are 32 characters long, and can be found in the Homebridge log when the plugin starts.",
-            "type": "string",
-            "minLength": 32,
-            "maxLength": 32,
-            "required": true,
-            "condition": {
-              "functionBody": "return (model.lightDevices && model.lightDevices[arrayIndices] && model.lightDevices[arrayIndices].name);"
-            }
-          },
-          "connection": {
-            "type": "string",
-            "title": "Connection Type",
-            "oneOf": [
-              {
-                "title": "Hybrid (Default)",
-                "enum": ["default"]
-              },
-              {
-                "title": "Force Cloud Control",
-                "enum": ["cloud"]
-              },
-              {
-                "title": "Force Local Control (with configured IP)",
-                "enum": ["local"]
+      },
+      "lightDevices": {
+        "type": "array",
+        "title": "Light Devices",
+        "description": "Optional settings for Meross light dimmers/bulbs/strips.",
+        "items": {
+          "type": "object",
+          "required": ["name", "serialNumber"],
+          "properties": {
+            "name": {
+              "title": "Name",
+              "description": "A label for this device, will be used as the HomeKit name if setting up a local device.",
+              "type": "string"
+            },
+            "serialNumber": {
+              "title": "Device UUID",
+              "description": "Device UUIDs are 32 characters long, and can be found in the Homebridge log when the plugin starts.",
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 32,
+              "condition": {
+                "functionBody": "return (model.lightDevices && model.lightDevices[arrayIndices] && model.lightDevices[arrayIndices].name);"
               }
-            ],
-            "condition": {
-              "functionBody": "return (model.lightDevices && model.lightDevices[arrayIndices] && model.lightDevices[arrayIndices].serialNumber && model.lightDevices[arrayIndices].serialNumber.length === 32 && !model.lightDevices[arrayIndices].ignoreDevice && model.username && model.password);"
-            }
-          },
-          "deviceUrl": {
-            "title": "Device IP",
-            "description": "Enter the IP address of this device for local connection.",
-            "type": "string",
-            "format": "ipv4",
-            "condition": {
-              "functionBody": "return (model.lightDevices && model.lightDevices[arrayIndices] && model.lightDevices[arrayIndices].serialNumber && model.lightDevices[arrayIndices].serialNumber.length === 32 && ((!model.username && !model.password && model.userkey) || (model.username && model.password && ((model.connection === 'local' && [undefined, 'local'].includes(model.lightDevices[arrayIndices].connection)) || (model.connection !== 'local' && model.lightDevices[arrayIndices].connection === 'local')))));"
-            }
-          },
-          "ignoreDevice": {
-            "type": "boolean",
-            "title": "Hide From HomeKit",
-            "description": "If true, this accessory will be removed and ignored from HomeKit.",
-            "condition": {
-              "functionBody": "return (model.lightDevices && model.lightDevices[arrayIndices] && model.lightDevices[arrayIndices].serialNumber && model.lightDevices[arrayIndices].serialNumber.length === 32);"
-            }
-          },
-          "model": {
-            "title": "Model",
-            "description": "The model of this device.",
-            "type": "string",
-            "oneOf": [
-              {
-                "title": "MDL110",
-                "enum": ["MDL110"]
-              },
-              {
-                "title": "MDL110M",
-                "enum": ["MDL110M"]
-              },
-              {
-                "title": "MPD100",
-                "enum": ["MPD100"]
-              },
-              {
-                "title": "MPD100P",
-                "enum": ["MPD100P"]
-              },
-              {
-                "title": "MSL100",
-                "enum": ["MSL-100"]
-              },
-              {
-                "title": "MSL100D",
-                "enum": ["MSL-100D"]
-              },
-              {
-                "title": "MSL100R",
-                "enum": ["MSL100R"]
-              },
-              {
-                "title": "MSL120",
-                "enum": ["MSL-120"]
-              },
-              {
-                "title": "MSL120B",
-                "enum": ["MSL-120B"]
-              },
-              {
-                "title": "MSL120D",
-                "enum": ["MSL-120D"]
-              },
-              {
-                "title": "MSL120DA",
-                "enum": ["MSL120DA"]
-              },
-              {
-                "title": "MSL120DBR",
-                "enum": ["MSL120DBR"]
-              },
-              {
-                "title": "MSL120DR",
-                "enum": ["MSL120DR"]
-              },
-              {
-                "title": "MSL120J",
-                "enum": ["MSL120J"]
-              },
-              {
-                "title": "MSL120M",
-                "enum": ["MSL120M"]
-              },
-              {
-                "title": "MSL210",
-                "enum": ["MSL210"]
-              },
-              {
-                "title": "MSL320",
-                "enum": ["MSL-320"]
-              },
-              {
-                "title": "MSL320C",
-                "enum": ["MSL320C"]
-              },
-              {
-                "title": "MSL320CHK",
-                "enum": ["MSL320CHK"]
-              },
-              {
-                "title": "MSL320CP",
-                "enum": ["MSL320CP"]
-              },
-              {
-                "title": "MSL320CPR",
-                "enum": ["MSL320CPR"]
-              },
-              {
-                "title": "MSL320CR",
-                "enum": ["MSL320CR"]
-              },
-              {
-                "title": "MSL320M",
-                "enum": ["MSL-320M"]
-              },
-              {
-                "title": "MSL420",
-                "enum": ["MSL-420"]
-              },
-              {
-                "title": "MSL430",
-                "enum": ["MSL-430"]
-              },
-              {
-                "title": "MSL450",
-                "enum": ["MSL450"]
-              },
-              {
-                "title": "MSL610",
-                "enum": ["MSL610"]
-              },
-              {
-                "title": "MSS560",
-                "enum": ["MSS560"]
-              },
-              {
-                "title": "MSS560M",
-                "enum": ["MSS560M"]
-              },
-              {
-                "title": "MSS560X",
-                "enum": ["MSS560X"]
-              },
-              {
-                "title": "MSS565",
-                "enum": ["MSS565"]
-              },
-              {
-                "title": "MSS565X",
-                "enum": ["MSS565X"]
-              },
-              {
-                "title": "MSS570",
-                "enum": ["MSS570"]
-              },
-              {
-                "title": "MSS570M",
-                "enum": ["MSS570M"]
-              },
-              {
-                "title": "MSS570X",
-                "enum": ["MSS570x"]
+            },
+            "connection": {
+              "type": "string",
+              "title": "Connection Type",
+              "oneOf": [
+                {
+                  "title": "Hybrid (Default)",
+                  "enum": ["default"]
+                },
+                {
+                  "title": "Force Cloud Control",
+                  "enum": ["cloud"]
+                },
+                {
+                  "title": "Force Local Control (with configured IP)",
+                  "enum": ["local"]
+                }
+              ],
+              "condition": {
+                "functionBody": "return (model.lightDevices && model.lightDevices[arrayIndices] && model.lightDevices[arrayIndices].serialNumber && model.lightDevices[arrayIndices].serialNumber.length === 32 && !model.lightDevices[arrayIndices].ignoreDevice && model.username && model.password);"
               }
-            ],
-            "condition": {
-              "functionBody": "return (model.lightDevices && model.lightDevices[arrayIndices] && model.lightDevices[arrayIndices].serialNumber && model.lightDevices[arrayIndices].serialNumber.length === 32 && !model.lightDevices[arrayIndices].ignoreDevice && !model.username && !model.password && model.userkey);"
-            }
-          },
-          "brightnessStep": {
-            "title": "Brightness Step",
-            "type": "integer",
-            "description": "A minimum step for the brightness slider in the Home app. Must be 1 or more.",
-            "placeholder": 1,
-            "minimum": 1,
-            "condition": {
-              "functionBody": "return (model.lightDevices && model.lightDevices[arrayIndices] && model.lightDevices[arrayIndices].serialNumber && model.lightDevices[arrayIndices].serialNumber.length === 32 && !model.lightDevices[arrayIndices].ignoreDevice);"
-            }
-          },
-          "adaptiveLightingShift": {
-            "title": "Adaptive Lighting Shift",
-            "type": "integer",
-            "description": "The mired for each Adaptive Lighting update will be increased by this value, making the light appear warmer. Set to -1 to remove Adaptive Lighting feature. Must be -1 or more.",
-            "placeholder": 0,
-            "minimum": -1,
-            "condition": {
-              "functionBody": "return (model.lightDevices && model.lightDevices[arrayIndices] && model.lightDevices[arrayIndices].serialNumber && model.lightDevices[arrayIndices].serialNumber.length === 32 && !model.lightDevices[arrayIndices].ignoreDevice);"
-            }
-          },
-          "firmwareRevision": {
-            "title": "Firmware Version",
-            "type": "string",
-            "description": "For local devices, HomeKit will show this as the firmware version.",
-            "condition": {
-              "functionBody": "return (model.lightDevices && model.lightDevices[arrayIndices] && model.lightDevices[arrayIndices].serialNumber && model.lightDevices[arrayIndices].serialNumber.length === 32 && !model.lightDevices[arrayIndices].ignoreDevice && model.lightDevices[arrayIndices].deviceUrl);"
-            }
-          },
-          "userkey": {
-            "title": "Device (User) Key",
-            "type": "string",
-            "description": "Override the user key for this device if it is registered to a different Meross account.",
-            "condition": {
-              "functionBody": "return (model.lightDevices && model.lightDevices[arrayIndices] && model.lightDevices[arrayIndices].serialNumber && model.lightDevices[arrayIndices].serialNumber.length === 32 && !model.lightDevices[arrayIndices].ignoreDevice && model.lightDevices[arrayIndices].deviceUrl);"
+            },
+            "deviceUrl": {
+              "title": "Device IP",
+              "description": "Enter the IP address of this device for local connection.",
+              "type": "string",
+              "format": "ipv4",
+              "condition": {
+                "functionBody": "return (model.lightDevices && model.lightDevices[arrayIndices] && model.lightDevices[arrayIndices].serialNumber && model.lightDevices[arrayIndices].serialNumber.length === 32 && ((!model.username && !model.password && model.userkey) || (model.username && model.password && ((model.connection === 'local' && [undefined, 'local'].includes(model.lightDevices[arrayIndices].connection)) || (model.connection !== 'local' && model.lightDevices[arrayIndices].connection === 'local')))));"
+              }
+            },
+            "ignoreDevice": {
+              "type": "boolean",
+              "title": "Hide From HomeKit",
+              "description": "If true, this accessory will be removed and ignored from HomeKit.",
+              "condition": {
+                "functionBody": "return (model.lightDevices && model.lightDevices[arrayIndices] && model.lightDevices[arrayIndices].serialNumber && model.lightDevices[arrayIndices].serialNumber.length === 32);"
+              }
+            },
+            "model": {
+              "title": "Model",
+              "description": "The model of this device.",
+              "type": "string",
+              "oneOf": [
+                {
+                  "title": "MDL110",
+                  "enum": ["MDL110"]
+                },
+                {
+                  "title": "MDL110M",
+                  "enum": ["MDL110M"]
+                },
+                {
+                  "title": "MPD100",
+                  "enum": ["MPD100"]
+                },
+                {
+                  "title": "MPD100P",
+                  "enum": ["MPD100P"]
+                },
+                {
+                  "title": "MSL100",
+                  "enum": ["MSL-100"]
+                },
+                {
+                  "title": "MSL100D",
+                  "enum": ["MSL-100D"]
+                },
+                {
+                  "title": "MSL100R",
+                  "enum": ["MSL100R"]
+                },
+                {
+                  "title": "MSL120",
+                  "enum": ["MSL-120"]
+                },
+                {
+                  "title": "MSL120B",
+                  "enum": ["MSL-120B"]
+                },
+                {
+                  "title": "MSL120D",
+                  "enum": ["MSL-120D"]
+                },
+                {
+                  "title": "MSL120DA",
+                  "enum": ["MSL120DA"]
+                },
+                {
+                  "title": "MSL120DBR",
+                  "enum": ["MSL120DBR"]
+                },
+                {
+                  "title": "MSL120DR",
+                  "enum": ["MSL120DR"]
+                },
+                {
+                  "title": "MSL120J",
+                  "enum": ["MSL120J"]
+                },
+                {
+                  "title": "MSL120M",
+                  "enum": ["MSL120M"]
+                },
+                {
+                  "title": "MSL210",
+                  "enum": ["MSL210"]
+                },
+                {
+                  "title": "MSL320",
+                  "enum": ["MSL-320"]
+                },
+                {
+                  "title": "MSL320C",
+                  "enum": ["MSL320C"]
+                },
+                {
+                  "title": "MSL320CHK",
+                  "enum": ["MSL320CHK"]
+                },
+                {
+                  "title": "MSL320CP",
+                  "enum": ["MSL320CP"]
+                },
+                {
+                  "title": "MSL320CPR",
+                  "enum": ["MSL320CPR"]
+                },
+                {
+                  "title": "MSL320CR",
+                  "enum": ["MSL320CR"]
+                },
+                {
+                  "title": "MSL320M",
+                  "enum": ["MSL-320M"]
+                },
+                {
+                  "title": "MSL420",
+                  "enum": ["MSL-420"]
+                },
+                {
+                  "title": "MSL430",
+                  "enum": ["MSL-430"]
+                },
+                {
+                  "title": "MSL450",
+                  "enum": ["MSL450"]
+                },
+                {
+                  "title": "MSL610",
+                  "enum": ["MSL610"]
+                },
+                {
+                  "title": "MSS560",
+                  "enum": ["MSS560"]
+                },
+                {
+                  "title": "MSS560M",
+                  "enum": ["MSS560M"]
+                },
+                {
+                  "title": "MSS560X",
+                  "enum": ["MSS560X"]
+                },
+                {
+                  "title": "MSS565",
+                  "enum": ["MSS565"]
+                },
+                {
+                  "title": "MSS565X",
+                  "enum": ["MSS565X"]
+                },
+                {
+                  "title": "MSS570",
+                  "enum": ["MSS570"]
+                },
+                {
+                  "title": "MSS570M",
+                  "enum": ["MSS570M"]
+                },
+                {
+                  "title": "MSS570X",
+                  "enum": ["MSS570x"]
+                }
+              ],
+              "condition": {
+                "functionBody": "return (model.lightDevices && model.lightDevices[arrayIndices] && model.lightDevices[arrayIndices].serialNumber && model.lightDevices[arrayIndices].serialNumber.length === 32 && !model.lightDevices[arrayIndices].ignoreDevice && !model.username && !model.password && model.userkey);"
+              }
+            },
+            "brightnessStep": {
+              "title": "Brightness Step",
+              "type": "integer",
+              "description": "A minimum step for the brightness slider in the Home app. Must be 1 or more.",
+              "placeholder": 1,
+              "minimum": 1,
+              "condition": {
+                "functionBody": "return (model.lightDevices && model.lightDevices[arrayIndices] && model.lightDevices[arrayIndices].serialNumber && model.lightDevices[arrayIndices].serialNumber.length === 32 && !model.lightDevices[arrayIndices].ignoreDevice);"
+              }
+            },
+            "adaptiveLightingShift": {
+              "title": "Adaptive Lighting Shift",
+              "type": "integer",
+              "description": "The mired for each Adaptive Lighting update will be increased by this value, making the light appear warmer. Set to -1 to remove Adaptive Lighting feature. Must be -1 or more.",
+              "placeholder": 0,
+              "minimum": -1,
+              "condition": {
+                "functionBody": "return (model.lightDevices && model.lightDevices[arrayIndices] && model.lightDevices[arrayIndices].serialNumber && model.lightDevices[arrayIndices].serialNumber.length === 32 && !model.lightDevices[arrayIndices].ignoreDevice);"
+              }
+            },
+            "firmwareRevision": {
+              "title": "Firmware Version",
+              "type": "string",
+              "description": "For local devices, HomeKit will show this as the firmware version.",
+              "condition": {
+                "functionBody": "return (model.lightDevices && model.lightDevices[arrayIndices] && model.lightDevices[arrayIndices].serialNumber && model.lightDevices[arrayIndices].serialNumber.length === 32 && !model.lightDevices[arrayIndices].ignoreDevice && model.lightDevices[arrayIndices].deviceUrl);"
+              }
+            },
+            "userkey": {
+              "title": "Device (User) Key",
+              "type": "string",
+              "description": "Override the user key for this device if it is registered to a different Meross account.",
+              "condition": {
+                "functionBody": "return (model.lightDevices && model.lightDevices[arrayIndices] && model.lightDevices[arrayIndices].serialNumber && model.lightDevices[arrayIndices].serialNumber.length === 32 && !model.lightDevices[arrayIndices].ignoreDevice && model.lightDevices[arrayIndices].deviceUrl);"
+              }
             }
           }
         }
-      }
-    },
-    "fanDevices": {
-      "type": "array",
-      "title": "Fan Devices",
-      "description": "Optional settings for Meross fan controllers.",
-      "items": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "title": "Name",
-            "description": "A label for this device, will be used as the HomeKit name if setting up a local device.",
-            "type": "string",
-            "required": true
-          },
-          "serialNumber": {
-            "title": "Device UUID",
-            "description": "Device UUIDs are 32 characters long, and can be found in the Homebridge log when the plugin starts.",
-            "type": "string",
-            "minLength": 32,
-            "maxLength": 32,
-            "required": true,
-            "condition": {
-              "functionBody": "return (model.fanDevices && model.fanDevices[arrayIndices] && model.fanDevices[arrayIndices].name);"
-            }
-          },
-          "connection": {
-            "type": "string",
-            "title": "Connection Type",
-            "oneOf": [
-              {
-                "title": "Hybrid (Default)",
-                "enum": ["default"]
-              },
-              {
-                "title": "Force Cloud Control",
-                "enum": ["cloud"]
-              },
-              {
-                "title": "Force Local Control (with configured IP)",
-                "enum": ["local"]
+      },
+      "fanDevices": {
+        "type": "array",
+        "title": "Fan Devices",
+        "description": "Optional settings for Meross fan controllers.",
+        "items": {
+          "type": "object",
+          "required": ["name", "serialNumber"],
+          "properties": {
+            "name": {
+              "title": "Name",
+              "description": "A label for this device, will be used as the HomeKit name if setting up a local device.",
+              "type": "string"
+            },
+            "serialNumber": {
+              "title": "Device UUID",
+              "description": "Device UUIDs are 32 characters long, and can be found in the Homebridge log when the plugin starts.",
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 32,
+              "condition": {
+                "functionBody": "return (model.fanDevices && model.fanDevices[arrayIndices] && model.fanDevices[arrayIndices].name);"
               }
-            ],
-            "condition": {
-              "functionBody": "return (model.fanDevices && model.fanDevices[arrayIndices] && model.fanDevices[arrayIndices].serialNumber && model.fanDevices[arrayIndices].serialNumber.length === 32 && !model.fanDevices[arrayIndices].ignoreDevice && model.username && model.password);"
-            }
-          },
-          "deviceUrl": {
-            "title": "Device IP",
-            "description": "Enter the IP address of this device for local connection.",
-            "type": "string",
-            "format": "ipv4",
-            "condition": {
-              "functionBody": "return (model.fanDevices && model.fanDevices[arrayIndices] && model.fanDevices[arrayIndices].serialNumber && model.fanDevices[arrayIndices].serialNumber.length === 32 && ((!model.username && !model.password && model.userkey) || (model.username && model.password && ((model.connection === 'local' && [undefined, 'local'].includes(model.fanDevices[arrayIndices].connection)) || (model.connection !== 'local' && model.fanDevices[arrayIndices].connection === 'local')))));"
-            }
-          },
-          "ignoreDevice": {
-            "type": "boolean",
-            "title": "Hide From HomeKit",
-            "description": "If true, this accessory will be removed and ignored from HomeKit.",
-            "condition": {
-              "functionBody": "return (model.fanDevices && model.fanDevices[arrayIndices] && model.fanDevices[arrayIndices].serialNumber && model.fanDevices[arrayIndices].serialNumber.length === 32);"
-            }
-          },
-          "hideLight": {
-            "type": "boolean",
-            "title": "Hide Light From HomeKit",
-            "description": "If true, the light service for this fan controller will be removed from HomeKit while keeping the fan service available.",
-            "condition": {
-              "functionBody": "return (model.fanDevices && model.fanDevices[arrayIndices] && model.fanDevices[arrayIndices].serialNumber && model.fanDevices[arrayIndices].serialNumber.length === 32 && !model.fanDevices[arrayIndices].ignoreDevice);"
-            }
-          },
-          "model": {
-            "title": "Model",
-            "description": "The model of this device.",
-            "type": "string",
-            "oneOf": [
-              {
-                "title": "MFC100",
-                "enum": ["MFC100"]
+            },
+            "connection": {
+              "type": "string",
+              "title": "Connection Type",
+              "oneOf": [
+                {
+                  "title": "Hybrid (Default)",
+                  "enum": ["default"]
+                },
+                {
+                  "title": "Force Cloud Control",
+                  "enum": ["cloud"]
+                },
+                {
+                  "title": "Force Local Control (with configured IP)",
+                  "enum": ["local"]
+                }
+              ],
+              "condition": {
+                "functionBody": "return (model.fanDevices && model.fanDevices[arrayIndices] && model.fanDevices[arrayIndices].serialNumber && model.fanDevices[arrayIndices].serialNumber.length === 32 && !model.fanDevices[arrayIndices].ignoreDevice && model.username && model.password);"
               }
-            ],
-            "condition": {
-              "functionBody": "return (model.fanDevices && model.fanDevices[arrayIndices] && model.fanDevices[arrayIndices].serialNumber && model.fanDevices[arrayIndices].serialNumber.length === 32 && !model.fanDevices[arrayIndices].ignoreDevice && !model.username && !model.password && model.userkey);"
-            }
-          },
-          "firmwareRevision": {
-            "title": "Firmware Version",
-            "type": "string",
-            "description": "For local devices, HomeKit will show this as the firmware version.",
-            "condition": {
-              "functionBody": "return (model.fanDevices && model.fanDevices[arrayIndices] && model.fanDevices[arrayIndices].serialNumber && model.fanDevices[arrayIndices].serialNumber.length === 32 && !model.fanDevices[arrayIndices].ignoreDevice && model.fanDevices[arrayIndices].deviceUrl);"
-            }
-          },
-          "userkey": {
-            "title": "Device (User) Key",
-            "type": "string",
-            "description": "Override the user key for this device if it is registered to a different Meross account.",
-            "condition": {
-              "functionBody": "return (model.fanDevices && model.fanDevices[arrayIndices] && model.fanDevices[arrayIndices].serialNumber && model.fanDevices[arrayIndices].serialNumber.length === 32 && !model.fanDevices[arrayIndices].ignoreDevice && model.fanDevices[arrayIndices].deviceUrl);"
+            },
+            "deviceUrl": {
+              "title": "Device IP",
+              "description": "Enter the IP address of this device for local connection.",
+              "type": "string",
+              "format": "ipv4",
+              "condition": {
+                "functionBody": "return (model.fanDevices && model.fanDevices[arrayIndices] && model.fanDevices[arrayIndices].serialNumber && model.fanDevices[arrayIndices].serialNumber.length === 32 && ((!model.username && !model.password && model.userkey) || (model.username && model.password && ((model.connection === 'local' && [undefined, 'local'].includes(model.fanDevices[arrayIndices].connection)) || (model.connection !== 'local' && model.fanDevices[arrayIndices].connection === 'local')))));"
+              }
+            },
+            "ignoreDevice": {
+              "type": "boolean",
+              "title": "Hide From HomeKit",
+              "description": "If true, this accessory will be removed and ignored from HomeKit.",
+              "condition": {
+                "functionBody": "return (model.fanDevices && model.fanDevices[arrayIndices] && model.fanDevices[arrayIndices].serialNumber && model.fanDevices[arrayIndices].serialNumber.length === 32);"
+              }
+            },
+            "hideLight": {
+              "type": "boolean",
+              "title": "Hide Light From HomeKit",
+              "description": "If true, the light service for this fan controller will be removed from HomeKit while keeping the fan service available.",
+              "condition": {
+                "functionBody": "return (model.fanDevices && model.fanDevices[arrayIndices] && model.fanDevices[arrayIndices].serialNumber && model.fanDevices[arrayIndices].serialNumber.length === 32 && !model.fanDevices[arrayIndices].ignoreDevice);"
+              }
+            },
+            "model": {
+              "title": "Model",
+              "description": "The model of this device.",
+              "type": "string",
+              "oneOf": [
+                {
+                  "title": "MFC100",
+                  "enum": ["MFC100"]
+                }
+              ],
+              "condition": {
+                "functionBody": "return (model.fanDevices && model.fanDevices[arrayIndices] && model.fanDevices[arrayIndices].serialNumber && model.fanDevices[arrayIndices].serialNumber.length === 32 && !model.fanDevices[arrayIndices].ignoreDevice && !model.username && !model.password && model.userkey);"
+              }
+            },
+            "firmwareRevision": {
+              "title": "Firmware Version",
+              "type": "string",
+              "description": "For local devices, HomeKit will show this as the firmware version.",
+              "condition": {
+                "functionBody": "return (model.fanDevices && model.fanDevices[arrayIndices] && model.fanDevices[arrayIndices].serialNumber && model.fanDevices[arrayIndices].serialNumber.length === 32 && !model.fanDevices[arrayIndices].ignoreDevice && model.fanDevices[arrayIndices].deviceUrl);"
+              }
+            },
+            "userkey": {
+              "title": "Device (User) Key",
+              "type": "string",
+              "description": "Override the user key for this device if it is registered to a different Meross account.",
+              "condition": {
+                "functionBody": "return (model.fanDevices && model.fanDevices[arrayIndices] && model.fanDevices[arrayIndices].serialNumber && model.fanDevices[arrayIndices].serialNumber.length === 32 && !model.fanDevices[arrayIndices].ignoreDevice && model.fanDevices[arrayIndices].deviceUrl);"
+              }
             }
           }
         }
-      }
-    },
-    "diffuserDevices": {
-      "type": "array",
-      "title": "Diffuser Devices",
-      "description": "Optional settings for Meross diffuser devices.",
-      "items": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "title": "Name",
-            "description": "A label for this device, will be used as the HomeKit name if setting up a local device.",
-            "type": "string",
-            "required": true
-          },
-          "serialNumber": {
-            "title": "Device UUID",
-            "description": "Device UUIDs are 32 characters long, and can be found in the Homebridge log when the plugin starts.",
-            "type": "string",
-            "minLength": 32,
-            "maxLength": 32,
-            "required": true,
-            "condition": {
-              "functionBody": "return (model.diffuserDevices && model.diffuserDevices[arrayIndices] && model.diffuserDevices[arrayIndices].name);"
-            }
-          },
-          "connection": {
-            "type": "string",
-            "title": "Connection Type",
-            "oneOf": [
-              {
-                "title": "Hybrid (Default)",
-                "enum": ["default"]
-              },
-              {
-                "title": "Force Cloud Control",
-                "enum": ["cloud"]
-              },
-              {
-                "title": "Force Local Control (with configured IP)",
-                "enum": ["local"]
+      },
+      "diffuserDevices": {
+        "type": "array",
+        "title": "Diffuser Devices",
+        "description": "Optional settings for Meross diffuser devices.",
+        "items": {
+          "type": "object",
+          "required": ["name", "serialNumber"],
+          "properties": {
+            "name": {
+              "title": "Name",
+              "description": "A label for this device, will be used as the HomeKit name if setting up a local device.",
+              "type": "string"
+            },
+            "serialNumber": {
+              "title": "Device UUID",
+              "description": "Device UUIDs are 32 characters long, and can be found in the Homebridge log when the plugin starts.",
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 32,
+              "condition": {
+                "functionBody": "return (model.diffuserDevices && model.diffuserDevices[arrayIndices] && model.diffuserDevices[arrayIndices].name);"
               }
-            ],
-            "condition": {
-              "functionBody": "return (model.diffuserDevices && model.diffuserDevices[arrayIndices] && model.diffuserDevices[arrayIndices].serialNumber && model.diffuserDevices[arrayIndices].serialNumber.length === 32 && !model.diffuserDevices[arrayIndices].ignoreDevice && model.username && model.password);"
-            }
-          },
-          "deviceUrl": {
-            "title": "Device IP",
-            "description": "Enter the IP address of this device for local connection.",
-            "type": "string",
-            "format": "ipv4",
-            "condition": {
-              "functionBody": "return (model.diffuserDevices && model.diffuserDevices[arrayIndices] && model.diffuserDevices[arrayIndices].serialNumber && model.diffuserDevices[arrayIndices].serialNumber.length === 32 && ((!model.username && !model.password && model.userkey) || (model.username && model.password && ((model.connection === 'local' && [undefined, 'local'].includes(model.diffuserDevices[arrayIndices].connection)) || (model.connection !== 'local' && model.diffuserDevices[arrayIndices].connection === 'local')))));"
-            }
-          },
-          "ignoreDevice": {
-            "type": "boolean",
-            "title": "Hide From HomeKit",
-            "description": "If true, this accessory will be removed and ignored from HomeKit.",
-            "condition": {
-              "functionBody": "return (model.diffuserDevices && model.diffuserDevices[arrayIndices] && model.diffuserDevices[arrayIndices].serialNumber && model.diffuserDevices[arrayIndices].serialNumber.length === 32);"
-            }
-          },
-          "model": {
-            "title": "Model",
-            "description": "The model of this device.",
-            "type": "string",
-            "oneOf": [
-              {
-                "title": "MOD100",
-                "enum": ["MOD100"]
-              },
-              {
-                "title": "MOD150",
-                "enum": ["MOD150"]
+            },
+            "connection": {
+              "type": "string",
+              "title": "Connection Type",
+              "oneOf": [
+                {
+                  "title": "Hybrid (Default)",
+                  "enum": ["default"]
+                },
+                {
+                  "title": "Force Cloud Control",
+                  "enum": ["cloud"]
+                },
+                {
+                  "title": "Force Local Control (with configured IP)",
+                  "enum": ["local"]
+                }
+              ],
+              "condition": {
+                "functionBody": "return (model.diffuserDevices && model.diffuserDevices[arrayIndices] && model.diffuserDevices[arrayIndices].serialNumber && model.diffuserDevices[arrayIndices].serialNumber.length === 32 && !model.diffuserDevices[arrayIndices].ignoreDevice && model.username && model.password);"
               }
-            ],
-            "condition": {
-              "functionBody": "return (model.diffuserDevices && model.diffuserDevices[arrayIndices] && model.diffuserDevices[arrayIndices].serialNumber && model.diffuserDevices[arrayIndices].serialNumber.length === 32 && !model.diffuserDevices[arrayIndices].ignoreDevice && !model.username && !model.password && model.userkey);"
-            }
-          },
-          "brightnessStep": {
-            "title": "Brightness Step",
-            "type": "integer",
-            "description": "A minimum step for the brightness slider in the Home app. Must be 1 or more.",
-            "placeholder": 1,
-            "minimum": 1,
-            "condition": {
-              "functionBody": "return (model.diffuserDevices && model.diffuserDevices[arrayIndices] && model.diffuserDevices[arrayIndices].serialNumber && model.diffuserDevices[arrayIndices].serialNumber.length === 32 && !model.diffuserDevices[arrayIndices].ignoreDevice);"
-            }
-          },
-          "firmwareRevision": {
-            "title": "Firmware Version",
-            "type": "string",
-            "description": "For local devices, HomeKit will show this as the firmware version.",
-            "condition": {
-              "functionBody": "return (model.diffuserDevices && model.diffuserDevices[arrayIndices] && model.diffuserDevices[arrayIndices].serialNumber && model.diffuserDevices[arrayIndices].serialNumber.length === 32 && !model.diffuserDevices[arrayIndices].ignoreDevice && model.diffuserDevices[arrayIndices].deviceUrl);"
-            }
-          },
-          "userkey": {
-            "title": "Device (User) Key",
-            "type": "string",
-            "description": "Override the user key for this device if it is registered to a different Meross account.",
-            "condition": {
-              "functionBody": "return (model.diffuserDevices && model.diffuserDevices[arrayIndices] && model.diffuserDevices[arrayIndices].serialNumber && model.diffuserDevices[arrayIndices].serialNumber.length === 32 && !model.diffuserDevices[arrayIndices].ignoreDevice && model.diffuserDevices[arrayIndices].deviceUrl);"
+            },
+            "deviceUrl": {
+              "title": "Device IP",
+              "description": "Enter the IP address of this device for local connection.",
+              "type": "string",
+              "format": "ipv4",
+              "condition": {
+                "functionBody": "return (model.diffuserDevices && model.diffuserDevices[arrayIndices] && model.diffuserDevices[arrayIndices].serialNumber && model.diffuserDevices[arrayIndices].serialNumber.length === 32 && ((!model.username && !model.password && model.userkey) || (model.username && model.password && ((model.connection === 'local' && [undefined, 'local'].includes(model.diffuserDevices[arrayIndices].connection)) || (model.connection !== 'local' && model.diffuserDevices[arrayIndices].connection === 'local')))));"
+              }
+            },
+            "ignoreDevice": {
+              "type": "boolean",
+              "title": "Hide From HomeKit",
+              "description": "If true, this accessory will be removed and ignored from HomeKit.",
+              "condition": {
+                "functionBody": "return (model.diffuserDevices && model.diffuserDevices[arrayIndices] && model.diffuserDevices[arrayIndices].serialNumber && model.diffuserDevices[arrayIndices].serialNumber.length === 32);"
+              }
+            },
+            "model": {
+              "title": "Model",
+              "description": "The model of this device.",
+              "type": "string",
+              "oneOf": [
+                {
+                  "title": "MOD100",
+                  "enum": ["MOD100"]
+                },
+                {
+                  "title": "MOD150",
+                  "enum": ["MOD150"]
+                }
+              ],
+              "condition": {
+                "functionBody": "return (model.diffuserDevices && model.diffuserDevices[arrayIndices] && model.diffuserDevices[arrayIndices].serialNumber && model.diffuserDevices[arrayIndices].serialNumber.length === 32 && !model.diffuserDevices[arrayIndices].ignoreDevice && !model.username && !model.password && model.userkey);"
+              }
+            },
+            "brightnessStep": {
+              "title": "Brightness Step",
+              "type": "integer",
+              "description": "A minimum step for the brightness slider in the Home app. Must be 1 or more.",
+              "placeholder": 1,
+              "minimum": 1,
+              "condition": {
+                "functionBody": "return (model.diffuserDevices && model.diffuserDevices[arrayIndices] && model.diffuserDevices[arrayIndices].serialNumber && model.diffuserDevices[arrayIndices].serialNumber.length === 32 && !model.diffuserDevices[arrayIndices].ignoreDevice);"
+              }
+            },
+            "firmwareRevision": {
+              "title": "Firmware Version",
+              "type": "string",
+              "description": "For local devices, HomeKit will show this as the firmware version.",
+              "condition": {
+                "functionBody": "return (model.diffuserDevices && model.diffuserDevices[arrayIndices] && model.diffuserDevices[arrayIndices].serialNumber && model.diffuserDevices[arrayIndices].serialNumber.length === 32 && !model.diffuserDevices[arrayIndices].ignoreDevice && model.diffuserDevices[arrayIndices].deviceUrl);"
+              }
+            },
+            "userkey": {
+              "title": "Device (User) Key",
+              "type": "string",
+              "description": "Override the user key for this device if it is registered to a different Meross account.",
+              "condition": {
+                "functionBody": "return (model.diffuserDevices && model.diffuserDevices[arrayIndices] && model.diffuserDevices[arrayIndices].serialNumber && model.diffuserDevices[arrayIndices].serialNumber.length === 32 && !model.diffuserDevices[arrayIndices].ignoreDevice && model.diffuserDevices[arrayIndices].deviceUrl);"
+              }
             }
           }
         }
-      }
-    },
-    "purifierDevices": {
-      "type": "array",
-      "title": "Purifier Devices",
-      "description": "Optional settings for Meross purifier devices.",
-      "items": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "title": "Name",
-            "description": "A label for this device, will be used as the HomeKit name if setting up a local device.",
-            "type": "string",
-            "required": true
-          },
-          "serialNumber": {
-            "title": "Device UUID",
-            "description": "Device UUIDs are 32 characters long, and can be found in the Homebridge log when the plugin starts.",
-            "type": "string",
-            "minLength": 32,
-            "maxLength": 32,
-            "required": true,
-            "condition": {
-              "functionBody": "return (model.purifierDevices && model.purifierDevices[arrayIndices] && model.purifierDevices[arrayIndices].name);"
-            }
-          },
-          "connection": {
-            "type": "string",
-            "title": "Connection Type",
-            "oneOf": [
-              {
-                "title": "Hybrid (Default)",
-                "enum": ["default"]
-              },
-              {
-                "title": "Force Cloud Control",
-                "enum": ["cloud"]
-              },
-              {
-                "title": "Force Local Control (with configured IP)",
-                "enum": ["local"]
+      },
+      "purifierDevices": {
+        "type": "array",
+        "title": "Purifier Devices",
+        "description": "Optional settings for Meross purifier devices.",
+        "items": {
+          "type": "object",
+          "required": ["name", "serialNumber"],
+          "properties": {
+            "name": {
+              "title": "Name",
+              "description": "A label for this device, will be used as the HomeKit name if setting up a local device.",
+              "type": "string"
+            },
+            "serialNumber": {
+              "title": "Device UUID",
+              "description": "Device UUIDs are 32 characters long, and can be found in the Homebridge log when the plugin starts.",
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 32,
+              "condition": {
+                "functionBody": "return (model.purifierDevices && model.purifierDevices[arrayIndices] && model.purifierDevices[arrayIndices].name);"
               }
-            ],
-            "condition": {
-              "functionBody": "return (model.purifierDevices && model.purifierDevices[arrayIndices] && model.purifierDevices[arrayIndices].serialNumber && model.purifierDevices[arrayIndices].serialNumber.length === 32 && !model.purifierDevices[arrayIndices].ignoreDevice && model.username && model.password);"
-            }
-          },
-          "deviceUrl": {
-            "title": "Device IP",
-            "description": "Enter the IP address of this device for local connection.",
-            "type": "string",
-            "format": "ipv4",
-            "condition": {
-              "functionBody": "return (model.purifierDevices && model.purifierDevices[arrayIndices] && model.purifierDevices[arrayIndices].serialNumber && model.purifierDevices[arrayIndices].serialNumber.length === 32 && ((!model.username && !model.password && model.userkey) || (model.username && model.password && ((model.connection === 'local' && [undefined, 'local'].includes(model.purifierDevices[arrayIndices].connection)) || (model.connection !== 'local' && model.purifierDevices[arrayIndices].connection === 'local')))));"
-            }
-          },
-          "ignoreDevice": {
-            "type": "boolean",
-            "title": "Hide From HomeKit",
-            "description": "If true, this accessory will be removed and ignored from HomeKit.",
-            "condition": {
-              "functionBody": "return (model.purifierDevices && model.purifierDevices[arrayIndices] && model.purifierDevices[arrayIndices].serialNumber && model.purifierDevices[arrayIndices].serialNumber.length === 32);"
-            }
-          },
-          "model": {
-            "title": "Model",
-            "description": "The model of this device.",
-            "type": "string",
-            "oneOf": [
-              {
-                "title": "MAP100",
-                "enum": ["MAP100"]
+            },
+            "connection": {
+              "type": "string",
+              "title": "Connection Type",
+              "oneOf": [
+                {
+                  "title": "Hybrid (Default)",
+                  "enum": ["default"]
+                },
+                {
+                  "title": "Force Cloud Control",
+                  "enum": ["cloud"]
+                },
+                {
+                  "title": "Force Local Control (with configured IP)",
+                  "enum": ["local"]
+                }
+              ],
+              "condition": {
+                "functionBody": "return (model.purifierDevices && model.purifierDevices[arrayIndices] && model.purifierDevices[arrayIndices].serialNumber && model.purifierDevices[arrayIndices].serialNumber.length === 32 && !model.purifierDevices[arrayIndices].ignoreDevice && model.username && model.password);"
               }
-            ],
-            "condition": {
-              "functionBody": "return (model.purifierDevices && model.purifierDevices[arrayIndices] && model.purifierDevices[arrayIndices].serialNumber && model.purifierDevices[arrayIndices].serialNumber.length === 32 && !model.purifierDevices[arrayIndices].ignoreDevice && !model.username && !model.password && model.userkey);"
-            }
-          },
-          "firmwareRevision": {
-            "title": "Firmware Version",
-            "type": "string",
-            "description": "For local devices, HomeKit will show this as the firmware version.",
-            "condition": {
-              "functionBody": "return (model.purifierDevices && model.purifierDevices[arrayIndices] && model.purifierDevices[arrayIndices].serialNumber && model.purifierDevices[arrayIndices].serialNumber.length === 32 && !model.purifierDevices[arrayIndices].ignoreDevice && model.purifierDevices[arrayIndices].deviceUrl);"
-            }
-          },
-          "userkey": {
-            "title": "Device (User) Key",
-            "type": "string",
-            "description": "Override the user key for this device if it is registered to a different Meross account.",
-            "condition": {
-              "functionBody": "return (model.purifierDevices && model.purifierDevices[arrayIndices] && model.purifierDevices[arrayIndices].serialNumber && model.purifierDevices[arrayIndices].serialNumber.length === 32 && !model.purifierDevices[arrayIndices].ignoreDevice && model.purifierDevices[arrayIndices].deviceUrl);"
+            },
+            "deviceUrl": {
+              "title": "Device IP",
+              "description": "Enter the IP address of this device for local connection.",
+              "type": "string",
+              "format": "ipv4",
+              "condition": {
+                "functionBody": "return (model.purifierDevices && model.purifierDevices[arrayIndices] && model.purifierDevices[arrayIndices].serialNumber && model.purifierDevices[arrayIndices].serialNumber.length === 32 && ((!model.username && !model.password && model.userkey) || (model.username && model.password && ((model.connection === 'local' && [undefined, 'local'].includes(model.purifierDevices[arrayIndices].connection)) || (model.connection !== 'local' && model.purifierDevices[arrayIndices].connection === 'local')))));"
+              }
+            },
+            "ignoreDevice": {
+              "type": "boolean",
+              "title": "Hide From HomeKit",
+              "description": "If true, this accessory will be removed and ignored from HomeKit.",
+              "condition": {
+                "functionBody": "return (model.purifierDevices && model.purifierDevices[arrayIndices] && model.purifierDevices[arrayIndices].serialNumber && model.purifierDevices[arrayIndices].serialNumber.length === 32);"
+              }
+            },
+            "model": {
+              "title": "Model",
+              "description": "The model of this device.",
+              "type": "string",
+              "oneOf": [
+                {
+                  "title": "MAP100",
+                  "enum": ["MAP100"]
+                }
+              ],
+              "condition": {
+                "functionBody": "return (model.purifierDevices && model.purifierDevices[arrayIndices] && model.purifierDevices[arrayIndices].serialNumber && model.purifierDevices[arrayIndices].serialNumber.length === 32 && !model.purifierDevices[arrayIndices].ignoreDevice && !model.username && !model.password && model.userkey);"
+              }
+            },
+            "firmwareRevision": {
+              "title": "Firmware Version",
+              "type": "string",
+              "description": "For local devices, HomeKit will show this as the firmware version.",
+              "condition": {
+                "functionBody": "return (model.purifierDevices && model.purifierDevices[arrayIndices] && model.purifierDevices[arrayIndices].serialNumber && model.purifierDevices[arrayIndices].serialNumber.length === 32 && !model.purifierDevices[arrayIndices].ignoreDevice && model.purifierDevices[arrayIndices].deviceUrl);"
+              }
+            },
+            "userkey": {
+              "title": "Device (User) Key",
+              "type": "string",
+              "description": "Override the user key for this device if it is registered to a different Meross account.",
+              "condition": {
+                "functionBody": "return (model.purifierDevices && model.purifierDevices[arrayIndices] && model.purifierDevices[arrayIndices].serialNumber && model.purifierDevices[arrayIndices].serialNumber.length === 32 && !model.purifierDevices[arrayIndices].ignoreDevice && model.purifierDevices[arrayIndices].deviceUrl);"
+              }
             }
           }
         }
-      }
-    },
-    "humidifierDevices": {
-      "type": "array",
-      "title": "Humidifier Devices",
-      "description": "Optional settings for Meross humidifier devices.",
-      "items": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "title": "Name",
-            "description": "A label for this device, will be used as the HomeKit name if setting up a local device.",
-            "type": "string",
-            "required": true
-          },
-          "serialNumber": {
-            "title": "Device UUID",
-            "description": "Device UUIDs are 32 characters long, and can be found in the Homebridge log when the plugin starts.",
-            "type": "string",
-            "minLength": 32,
-            "maxLength": 32,
-            "required": true,
-            "condition": {
-              "functionBody": "return (model.humidifierDevices && model.humidifierDevices[arrayIndices] && model.humidifierDevices[arrayIndices].name);"
-            }
-          },
-          "connection": {
-            "type": "string",
-            "title": "Connection Type",
-            "oneOf": [
-              {
-                "title": "Hybrid (Default)",
-                "enum": ["default"]
-              },
-              {
-                "title": "Force Cloud Control",
-                "enum": ["cloud"]
-              },
-              {
-                "title": "Force Local Control (with configured IP)",
-                "enum": ["local"]
+      },
+      "humidifierDevices": {
+        "type": "array",
+        "title": "Humidifier Devices",
+        "description": "Optional settings for Meross humidifier devices.",
+        "items": {
+          "type": "object",
+          "required": ["name", "serialNumber"],
+          "properties": {
+            "name": {
+              "title": "Name",
+              "description": "A label for this device, will be used as the HomeKit name if setting up a local device.",
+              "type": "string"
+            },
+            "serialNumber": {
+              "title": "Device UUID",
+              "description": "Device UUIDs are 32 characters long, and can be found in the Homebridge log when the plugin starts.",
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 32,
+              "condition": {
+                "functionBody": "return (model.humidifierDevices && model.humidifierDevices[arrayIndices] && model.humidifierDevices[arrayIndices].name);"
               }
-            ],
-            "condition": {
-              "functionBody": "return (model.humidifierDevices && model.humidifierDevices[arrayIndices] && model.humidifierDevices[arrayIndices].serialNumber && model.humidifierDevices[arrayIndices].serialNumber.length === 32 && !model.humidifierDevices[arrayIndices].ignoreDevice && model.username && model.password);"
-            }
-          },
-          "deviceUrl": {
-            "title": "Device IP",
-            "description": "Enter the IP address of this device for local connection.",
-            "type": "string",
-            "format": "ipv4",
-            "condition": {
-              "functionBody": "return (model.humidifierDevices && model.humidifierDevices[arrayIndices] && model.humidifierDevices[arrayIndices].serialNumber && model.humidifierDevices[arrayIndices].serialNumber.length === 32 && ((!model.username && !model.password && model.userkey) || (model.username && model.password && ((model.connection === 'local' && [undefined, 'local'].includes(model.humidifierDevices[arrayIndices].connection)) || (model.connection !== 'local' && model.humidifierDevices[arrayIndices].connection === 'local')))));"
-            }
-          },
-          "ignoreDevice": {
-            "type": "boolean",
-            "title": "Hide From HomeKit",
-            "description": "If true, this accessory will be removed and ignored from HomeKit.",
-            "condition": {
-              "functionBody": "return (model.humidifierDevices && model.humidifierDevices[arrayIndices] && model.humidifierDevices[arrayIndices].serialNumber && model.humidifierDevices[arrayIndices].serialNumber.length === 32);"
-            }
-          },
-          "model": {
-            "title": "Model",
-            "description": "The model of this device.",
-            "type": "string",
-            "oneOf": [
-              {
-                "title": "MSXH0",
-                "enum": ["MSXH0"]
+            },
+            "connection": {
+              "type": "string",
+              "title": "Connection Type",
+              "oneOf": [
+                {
+                  "title": "Hybrid (Default)",
+                  "enum": ["default"]
+                },
+                {
+                  "title": "Force Cloud Control",
+                  "enum": ["cloud"]
+                },
+                {
+                  "title": "Force Local Control (with configured IP)",
+                  "enum": ["local"]
+                }
+              ],
+              "condition": {
+                "functionBody": "return (model.humidifierDevices && model.humidifierDevices[arrayIndices] && model.humidifierDevices[arrayIndices].serialNumber && model.humidifierDevices[arrayIndices].serialNumber.length === 32 && !model.humidifierDevices[arrayIndices].ignoreDevice && model.username && model.password);"
               }
-            ],
-            "condition": {
-              "functionBody": "return (model.humidifierDevices && model.humidifierDevices[arrayIndices] && model.humidifierDevices[arrayIndices].serialNumber && model.humidifierDevices[arrayIndices].serialNumber.length === 32 && !model.humidifierDevices[arrayIndices].ignoreDevice && !model.username && !model.password && model.userkey);"
-            }
-          },
-          "firmwareRevision": {
-            "title": "Firmware Version",
-            "type": "string",
-            "description": "For local devices, HomeKit will show this as the firmware version.",
-            "condition": {
-              "functionBody": "return (model.humidifierDevices && model.humidifierDevices[arrayIndices] && model.humidifierDevices[arrayIndices].serialNumber && model.humidifierDevices[arrayIndices].serialNumber.length === 32 && !model.humidifierDevices[arrayIndices].ignoreDevice && model.humidifierDevices[arrayIndices].deviceUrl);"
-            }
-          },
-          "userkey": {
-            "title": "Device (User) Key",
-            "type": "string",
-            "description": "Override the user key for this device if it is registered to a different Meross account.",
-            "condition": {
-              "functionBody": "return (model.humidifierDevices && model.humidifierDevices[arrayIndices] && model.humidifierDevices[arrayIndices].serialNumber && model.humidifierDevices[arrayIndices].serialNumber.length === 32 && !model.humidifierDevices[arrayIndices].ignoreDevice && model.humidifierDevices[arrayIndices].deviceUrl);"
+            },
+            "deviceUrl": {
+              "title": "Device IP",
+              "description": "Enter the IP address of this device for local connection.",
+              "type": "string",
+              "format": "ipv4",
+              "condition": {
+                "functionBody": "return (model.humidifierDevices && model.humidifierDevices[arrayIndices] && model.humidifierDevices[arrayIndices].serialNumber && model.humidifierDevices[arrayIndices].serialNumber.length === 32 && ((!model.username && !model.password && model.userkey) || (model.username && model.password && ((model.connection === 'local' && [undefined, 'local'].includes(model.humidifierDevices[arrayIndices].connection)) || (model.connection !== 'local' && model.humidifierDevices[arrayIndices].connection === 'local')))));"
+              }
+            },
+            "ignoreDevice": {
+              "type": "boolean",
+              "title": "Hide From HomeKit",
+              "description": "If true, this accessory will be removed and ignored from HomeKit.",
+              "condition": {
+                "functionBody": "return (model.humidifierDevices && model.humidifierDevices[arrayIndices] && model.humidifierDevices[arrayIndices].serialNumber && model.humidifierDevices[arrayIndices].serialNumber.length === 32);"
+              }
+            },
+            "model": {
+              "title": "Model",
+              "description": "The model of this device.",
+              "type": "string",
+              "oneOf": [
+                {
+                  "title": "MSXH0",
+                  "enum": ["MSXH0"]
+                }
+              ],
+              "condition": {
+                "functionBody": "return (model.humidifierDevices && model.humidifierDevices[arrayIndices] && model.humidifierDevices[arrayIndices].serialNumber && model.humidifierDevices[arrayIndices].serialNumber.length === 32 && !model.humidifierDevices[arrayIndices].ignoreDevice && !model.username && !model.password && model.userkey);"
+              }
+            },
+            "firmwareRevision": {
+              "title": "Firmware Version",
+              "type": "string",
+              "description": "For local devices, HomeKit will show this as the firmware version.",
+              "condition": {
+                "functionBody": "return (model.humidifierDevices && model.humidifierDevices[arrayIndices] && model.humidifierDevices[arrayIndices].serialNumber && model.humidifierDevices[arrayIndices].serialNumber.length === 32 && !model.humidifierDevices[arrayIndices].ignoreDevice && model.humidifierDevices[arrayIndices].deviceUrl);"
+              }
+            },
+            "userkey": {
+              "title": "Device (User) Key",
+              "type": "string",
+              "description": "Override the user key for this device if it is registered to a different Meross account.",
+              "condition": {
+                "functionBody": "return (model.humidifierDevices && model.humidifierDevices[arrayIndices] && model.humidifierDevices[arrayIndices].serialNumber && model.humidifierDevices[arrayIndices].serialNumber.length === 32 && !model.humidifierDevices[arrayIndices].ignoreDevice && model.humidifierDevices[arrayIndices].deviceUrl);"
+              }
             }
           }
         }
-      }
-    },
-    "thermostatDevices": {
-      "type": "array",
-      "title": "Thermostat Devices",
-      "description": "Optional settings for Meross thermostat devices.",
-      "items": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "title": "Name",
-            "description": "A label for this device, will be used as the HomeKit name if setting up a local device.",
-            "type": "string",
-            "required": true
-          },
-          "serialNumber": {
-            "title": "Device UUID",
-            "description": "Device UUIDs are 32 characters long, and can be found in the Homebridge log when the plugin starts.",
-            "type": "string",
-            "minLength": 32,
-            "maxLength": 32,
-            "required": true,
-            "condition": {
-              "functionBody": "return (model.thermostatDevices && model.thermostatDevices[arrayIndices] && model.thermostatDevices[arrayIndices].name);"
-            }
-          },
-          "connection": {
-            "type": "string",
-            "title": "Connection Type",
-            "oneOf": [
-              {
-                "title": "Hybrid (Default)",
-                "enum": ["default"]
-              },
-              {
-                "title": "Force Cloud Control",
-                "enum": ["cloud"]
-              },
-              {
-                "title": "Force Local Control (with configured IP)",
-                "enum": ["local"]
+      },
+      "thermostatDevices": {
+        "type": "array",
+        "title": "Thermostat Devices",
+        "description": "Optional settings for Meross thermostat devices.",
+        "items": {
+          "type": "object",
+          "required": ["name", "serialNumber"],
+          "properties": {
+            "name": {
+              "title": "Name",
+              "description": "A label for this device, will be used as the HomeKit name if setting up a local device.",
+              "type": "string"
+            },
+            "serialNumber": {
+              "title": "Device UUID",
+              "description": "Device UUIDs are 32 characters long, and can be found in the Homebridge log when the plugin starts.",
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 32,
+              "condition": {
+                "functionBody": "return (model.thermostatDevices && model.thermostatDevices[arrayIndices] && model.thermostatDevices[arrayIndices].name);"
               }
-            ],
-            "condition": {
-              "functionBody": "return (model.thermostatDevices && model.thermostatDevices[arrayIndices] && model.thermostatDevices[arrayIndices].serialNumber && model.thermostatDevices[arrayIndices].serialNumber.length === 32 && !model.thermostatDevices[arrayIndices].ignoreDevice && model.username && model.password);"
-            }
-          },
-          "deviceUrl": {
-            "title": "Device IP",
-            "description": "Enter the IP address of this device for local connection.",
-            "type": "string",
-            "format": "ipv4",
-            "condition": {
-              "functionBody": "return (model.thermostatDevices && model.thermostatDevices[arrayIndices] && model.thermostatDevices[arrayIndices].serialNumber && model.thermostatDevices[arrayIndices].serialNumber.length === 32 && ((!model.username && !model.password && model.userkey) || (model.username && model.password && ((model.connection === 'local' && [undefined, 'local'].includes(model.thermostatDevices[arrayIndices].connection)) || (model.connection !== 'local' && model.thermostatDevices[arrayIndices].connection === 'local')))));"
-            }
-          },
-          "ignoreDevice": {
-            "type": "boolean",
-            "title": "Hide From HomeKit",
-            "description": "If true, this accessory will be removed and ignored from HomeKit.",
-            "condition": {
-              "functionBody": "return (model.thermostatDevices && model.thermostatDevices[arrayIndices] && model.thermostatDevices[arrayIndices].serialNumber && model.thermostatDevices[arrayIndices].serialNumber.length === 32);"
-            }
-          },
-          "model": {
-            "title": "Model",
-            "description": "The model of this device.",
-            "type": "string",
-            "oneOf": [
-              {
-                "title": "MTS200",
-                "enum": ["MTS200"]
-              },
-              {
-                "title": "MTS200B",
-                "enum": ["MTS200B"]
-              },
-              {
-                "title": "MTS205",
-                "enum": ["MTS205"]
-              },
-              {
-                "title": "MTS205B",
-                "enum": ["MTS205B"]
-              },
-              {
-                "title": "MTS215",
-                "enum": ["MTS215"]
-              },
-              {
-                "title": "MTS215B",
-                "enum": ["MTS215B"]
-              },
-              {
-                "title": "MTS300",
-                "enum": ["MTS300"]
-              },
-              {
-                "title": "MTS960",
-                "enum": ["MTS960"]
+            },
+            "connection": {
+              "type": "string",
+              "title": "Connection Type",
+              "oneOf": [
+                {
+                  "title": "Hybrid (Default)",
+                  "enum": ["default"]
+                },
+                {
+                  "title": "Force Cloud Control",
+                  "enum": ["cloud"]
+                },
+                {
+                  "title": "Force Local Control (with configured IP)",
+                  "enum": ["local"]
+                }
+              ],
+              "condition": {
+                "functionBody": "return (model.thermostatDevices && model.thermostatDevices[arrayIndices] && model.thermostatDevices[arrayIndices].serialNumber && model.thermostatDevices[arrayIndices].serialNumber.length === 32 && !model.thermostatDevices[arrayIndices].ignoreDevice && model.username && model.password);"
               }
-            ],
-            "condition": {
-              "functionBody": "return (model.thermostatDevices && model.thermostatDevices[arrayIndices] && model.thermostatDevices[arrayIndices].serialNumber && model.thermostatDevices[arrayIndices].serialNumber.length === 32 && !model.thermostatDevices[arrayIndices].ignoreDevice && !model.username && !model.password && model.userkey);"
-            }
-          },
-          "firmwareRevision": {
-            "title": "Firmware Version",
-            "type": "string",
-            "description": "For local devices, HomeKit will show this as the firmware version.",
-            "condition": {
-              "functionBody": "return (model.thermostatDevices && model.thermostatDevices[arrayIndices] && model.thermostatDevices[arrayIndices].serialNumber && model.thermostatDevices[arrayIndices].serialNumber.length === 32 && !model.thermostatDevices[arrayIndices].ignoreDevice && model.thermostatDevices[arrayIndices].deviceUrl);"
-            }
-          },
-          "userkey": {
-            "title": "Device (User) Key",
-            "type": "string",
-            "description": "Override the user key for this device if it is registered to a different Meross account.",
-            "condition": {
-              "functionBody": "return (model.thermostatDevices && model.thermostatDevices[arrayIndices] && model.thermostatDevices[arrayIndices].serialNumber && model.thermostatDevices[arrayIndices].serialNumber.length === 32 && !model.thermostatDevices[arrayIndices].ignoreDevice && model.thermostatDevices[arrayIndices].deviceUrl);"
+            },
+            "deviceUrl": {
+              "title": "Device IP",
+              "description": "Enter the IP address of this device for local connection.",
+              "type": "string",
+              "format": "ipv4",
+              "condition": {
+                "functionBody": "return (model.thermostatDevices && model.thermostatDevices[arrayIndices] && model.thermostatDevices[arrayIndices].serialNumber && model.thermostatDevices[arrayIndices].serialNumber.length === 32 && ((!model.username && !model.password && model.userkey) || (model.username && model.password && ((model.connection === 'local' && [undefined, 'local'].includes(model.thermostatDevices[arrayIndices].connection)) || (model.connection !== 'local' && model.thermostatDevices[arrayIndices].connection === 'local')))));"
+              }
+            },
+            "ignoreDevice": {
+              "type": "boolean",
+              "title": "Hide From HomeKit",
+              "description": "If true, this accessory will be removed and ignored from HomeKit.",
+              "condition": {
+                "functionBody": "return (model.thermostatDevices && model.thermostatDevices[arrayIndices] && model.thermostatDevices[arrayIndices].serialNumber && model.thermostatDevices[arrayIndices].serialNumber.length === 32);"
+              }
+            },
+            "model": {
+              "title": "Model",
+              "description": "The model of this device.",
+              "type": "string",
+              "oneOf": [
+                {
+                  "title": "MTS200",
+                  "enum": ["MTS200"]
+                },
+                {
+                  "title": "MTS200B",
+                  "enum": ["MTS200B"]
+                },
+                {
+                  "title": "MTS205",
+                  "enum": ["MTS205"]
+                },
+                {
+                  "title": "MTS205B",
+                  "enum": ["MTS205B"]
+                },
+                {
+                  "title": "MTS215",
+                  "enum": ["MTS215"]
+                },
+                {
+                  "title": "MTS215B",
+                  "enum": ["MTS215B"]
+                },
+                {
+                  "title": "MTS300",
+                  "enum": ["MTS300"]
+                },
+                {
+                  "title": "MTS960",
+                  "enum": ["MTS960"]
+                }
+              ],
+              "condition": {
+                "functionBody": "return (model.thermostatDevices && model.thermostatDevices[arrayIndices] && model.thermostatDevices[arrayIndices].serialNumber && model.thermostatDevices[arrayIndices].serialNumber.length === 32 && !model.thermostatDevices[arrayIndices].ignoreDevice && !model.username && !model.password && model.userkey);"
+              }
+            },
+            "firmwareRevision": {
+              "title": "Firmware Version",
+              "type": "string",
+              "description": "For local devices, HomeKit will show this as the firmware version.",
+              "condition": {
+                "functionBody": "return (model.thermostatDevices && model.thermostatDevices[arrayIndices] && model.thermostatDevices[arrayIndices].serialNumber && model.thermostatDevices[arrayIndices].serialNumber.length === 32 && !model.thermostatDevices[arrayIndices].ignoreDevice && model.thermostatDevices[arrayIndices].deviceUrl);"
+              }
+            },
+            "userkey": {
+              "title": "Device (User) Key",
+              "type": "string",
+              "description": "Override the user key for this device if it is registered to a different Meross account.",
+              "condition": {
+                "functionBody": "return (model.thermostatDevices && model.thermostatDevices[arrayIndices] && model.thermostatDevices[arrayIndices].serialNumber && model.thermostatDevices[arrayIndices].serialNumber.length === 32 && !model.thermostatDevices[arrayIndices].ignoreDevice && model.thermostatDevices[arrayIndices].deviceUrl);"
+              }
             }
           }
         }
-      }
-    },
-    "garageDevices": {
-      "type": "array",
-      "title": "Garage Devices",
-      "description": "Optional settings for Meross garage devices.",
-      "items": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "title": "Name",
-            "description": "A label for this device, will be used as the HomeKit name if setting up a local device.",
-            "type": "string",
-            "required": true
-          },
-          "serialNumber": {
-            "title": "Device UUID",
-            "description": "Device UUIDs are 32 characters long, and can be found in the Homebridge log when the plugin starts.",
-            "type": "string",
-            "minLength": 32,
-            "maxLength": 32,
-            "required": true,
-            "condition": {
-              "functionBody": "return (model.garageDevices && model.garageDevices[arrayIndices] && model.garageDevices[arrayIndices].name);"
-            }
-          },
-          "connection": {
-            "type": "string",
-            "title": "Connection Type",
-            "oneOf": [
-              {
-                "title": "Hybrid (Default)",
-                "enum": ["default"]
-              },
-              {
-                "title": "Force Cloud Control",
-                "enum": ["cloud"]
-              },
-              {
-                "title": "Force Local Control (with configured IP)",
-                "enum": ["local"]
+      },
+      "garageDevices": {
+        "type": "array",
+        "title": "Garage Devices",
+        "description": "Optional settings for Meross garage devices.",
+        "items": {
+          "type": "object",
+          "required": ["name", "serialNumber"],
+          "properties": {
+            "name": {
+              "title": "Name",
+              "description": "A label for this device, will be used as the HomeKit name if setting up a local device.",
+              "type": "string"
+            },
+            "serialNumber": {
+              "title": "Device UUID",
+              "description": "Device UUIDs are 32 characters long, and can be found in the Homebridge log when the plugin starts.",
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 32,
+              "condition": {
+                "functionBody": "return (model.garageDevices && model.garageDevices[arrayIndices] && model.garageDevices[arrayIndices].name);"
               }
-            ],
-            "condition": {
-              "functionBody": "return (model.garageDevices && model.garageDevices[arrayIndices] && model.garageDevices[arrayIndices].serialNumber && model.garageDevices[arrayIndices].serialNumber.length === 32 && !model.garageDevices[arrayIndices].ignoreDevice && model.username && model.password);"
-            }
-          },
-          "deviceUrl": {
-            "title": "Device IP",
-            "description": "Enter the IP address of this device for local connection.",
-            "type": "string",
-            "format": "ipv4",
-            "condition": {
-              "functionBody": "return (model.garageDevices && model.garageDevices[arrayIndices] && model.garageDevices[arrayIndices].serialNumber && model.garageDevices[arrayIndices].serialNumber.length === 32 && ((!model.username && !model.password && model.userkey) || (model.username && model.password && ((model.connection === 'local' && [undefined, 'local'].includes(model.garageDevices[arrayIndices].connection)) || (model.connection !== 'local' && model.garageDevices[arrayIndices].connection === 'local')))));"
-            }
-          },
-          "ignoreDevice": {
-            "type": "boolean",
-            "title": "Hide From HomeKit",
-            "description": "If true, this accessory will be removed and ignored from HomeKit.",
-            "condition": {
-              "functionBody": "return (model.garageDevices && model.garageDevices[arrayIndices] && model.garageDevices[arrayIndices].serialNumber && model.garageDevices[arrayIndices].serialNumber.length === 32);"
-            }
-          },
-          "model": {
-            "title": "Model",
-            "description": "The model of this device.",
-            "type": "string",
-            "oneOf": [
-              {
-                "title": "MSG100",
-                "enum": ["MSG100"]
-              },
-              {
-                "title": "MSG150",
-                "enum": ["MSG150"]
-              },
-              {
-                "title": "MSG200",
-                "enum": ["MSG200"]
+            },
+            "connection": {
+              "type": "string",
+              "title": "Connection Type",
+              "oneOf": [
+                {
+                  "title": "Hybrid (Default)",
+                  "enum": ["default"]
+                },
+                {
+                  "title": "Force Cloud Control",
+                  "enum": ["cloud"]
+                },
+                {
+                  "title": "Force Local Control (with configured IP)",
+                  "enum": ["local"]
+                }
+              ],
+              "condition": {
+                "functionBody": "return (model.garageDevices && model.garageDevices[arrayIndices] && model.garageDevices[arrayIndices].serialNumber && model.garageDevices[arrayIndices].serialNumber.length === 32 && !model.garageDevices[arrayIndices].ignoreDevice && model.username && model.password);"
               }
-            ],
-            "condition": {
-              "functionBody": "return (model.garageDevices && model.garageDevices[arrayIndices] && model.garageDevices[arrayIndices].serialNumber && model.garageDevices[arrayIndices].serialNumber.length === 32 && !model.garageDevices[arrayIndices].ignoreDevice && !model.username && !model.password && model.userkey);"
-            }
-          },
-          "garageDoorOpeningTime": {
-            "title": "Operation Time",
-            "description": "The number of seconds for which it takes the garage door to open/close.",
-            "type": "integer",
-            "placeholder": "20",
-            "minimum": 1,
-            "maximum": 2073600,
-            "condition": {
-              "functionBody": "return (model.garageDevices && model.garageDevices[arrayIndices] && model.garageDevices[arrayIndices].serialNumber && model.garageDevices[arrayIndices].serialNumber.length === 32 && !model.garageDevices[arrayIndices].ignoreDevice);"
-            }
-          },
-          "hideChannels": {
-            "type": "string",
-            "title": "Hide Channels",
-            "description": "Only applies to MSG200. A comma separated list of channels to hide for this device. For example '2,3'.",
-            "condition": {
-              "functionBody": "return (model.garageDevices && model.garageDevices[arrayIndices] && model.garageDevices[arrayIndices].serialNumber && model.garageDevices[arrayIndices].serialNumber.length === 32 && !model.garageDevices[arrayIndices].ignoreDevice);"
-            }
-          },
-          "firmwareRevision": {
-            "title": "Firmware Version",
-            "type": "string",
-            "description": "For local devices, HomeKit will show this as the firmware version.",
-            "condition": {
-              "functionBody": "return (model.garageDevices && model.garageDevices[arrayIndices] && model.garageDevices[arrayIndices].serialNumber && model.garageDevices[arrayIndices].serialNumber.length === 32 && !model.garageDevices[arrayIndices].ignoreDevice && model.garageDevices[arrayIndices].deviceUrl);"
-            }
-          },
-          "userkey": {
-            "title": "Device (User) Key",
-            "type": "string",
-            "description": "Override the user key for this device if it is registered to a different Meross account.",
-            "condition": {
-              "functionBody": "return (model.garageDevices && model.garageDevices[arrayIndices] && model.garageDevices[arrayIndices].serialNumber && model.garageDevices[arrayIndices].serialNumber.length === 32 && !model.garageDevices[arrayIndices].ignoreDevice && model.garageDevices[arrayIndices].deviceUrl);"
+            },
+            "deviceUrl": {
+              "title": "Device IP",
+              "description": "Enter the IP address of this device for local connection.",
+              "type": "string",
+              "format": "ipv4",
+              "condition": {
+                "functionBody": "return (model.garageDevices && model.garageDevices[arrayIndices] && model.garageDevices[arrayIndices].serialNumber && model.garageDevices[arrayIndices].serialNumber.length === 32 && ((!model.username && !model.password && model.userkey) || (model.username && model.password && ((model.connection === 'local' && [undefined, 'local'].includes(model.garageDevices[arrayIndices].connection)) || (model.connection !== 'local' && model.garageDevices[arrayIndices].connection === 'local')))));"
+              }
+            },
+            "ignoreDevice": {
+              "type": "boolean",
+              "title": "Hide From HomeKit",
+              "description": "If true, this accessory will be removed and ignored from HomeKit.",
+              "condition": {
+                "functionBody": "return (model.garageDevices && model.garageDevices[arrayIndices] && model.garageDevices[arrayIndices].serialNumber && model.garageDevices[arrayIndices].serialNumber.length === 32);"
+              }
+            },
+            "model": {
+              "title": "Model",
+              "description": "The model of this device.",
+              "type": "string",
+              "oneOf": [
+                {
+                  "title": "MSG100",
+                  "enum": ["MSG100"]
+                },
+                {
+                  "title": "MSG150",
+                  "enum": ["MSG150"]
+                },
+                {
+                  "title": "MSG200",
+                  "enum": ["MSG200"]
+                }
+              ],
+              "condition": {
+                "functionBody": "return (model.garageDevices && model.garageDevices[arrayIndices] && model.garageDevices[arrayIndices].serialNumber && model.garageDevices[arrayIndices].serialNumber.length === 32 && !model.garageDevices[arrayIndices].ignoreDevice && !model.username && !model.password && model.userkey);"
+              }
+            },
+            "garageDoorOpeningTime": {
+              "title": "Operation Time",
+              "description": "The number of seconds for which it takes the garage door to open/close.",
+              "type": "integer",
+              "placeholder": "20",
+              "minimum": 1,
+              "maximum": 2073600,
+              "condition": {
+                "functionBody": "return (model.garageDevices && model.garageDevices[arrayIndices] && model.garageDevices[arrayIndices].serialNumber && model.garageDevices[arrayIndices].serialNumber.length === 32 && !model.garageDevices[arrayIndices].ignoreDevice);"
+              }
+            },
+            "hideChannels": {
+              "type": "string",
+              "title": "Hide Channels",
+              "description": "Only applies to MSG200. A comma separated list of channels to hide for this device. For example '2,3'.",
+              "condition": {
+                "functionBody": "return (model.garageDevices && model.garageDevices[arrayIndices] && model.garageDevices[arrayIndices].serialNumber && model.garageDevices[arrayIndices].serialNumber.length === 32 && !model.garageDevices[arrayIndices].ignoreDevice);"
+              }
+            },
+            "firmwareRevision": {
+              "title": "Firmware Version",
+              "type": "string",
+              "description": "For local devices, HomeKit will show this as the firmware version.",
+              "condition": {
+                "functionBody": "return (model.garageDevices && model.garageDevices[arrayIndices] && model.garageDevices[arrayIndices].serialNumber && model.garageDevices[arrayIndices].serialNumber.length === 32 && !model.garageDevices[arrayIndices].ignoreDevice && model.garageDevices[arrayIndices].deviceUrl);"
+              }
+            },
+            "userkey": {
+              "title": "Device (User) Key",
+              "type": "string",
+              "description": "Override the user key for this device if it is registered to a different Meross account.",
+              "condition": {
+                "functionBody": "return (model.garageDevices && model.garageDevices[arrayIndices] && model.garageDevices[arrayIndices].serialNumber && model.garageDevices[arrayIndices].serialNumber.length === 32 && !model.garageDevices[arrayIndices].ignoreDevice && model.garageDevices[arrayIndices].deviceUrl);"
+              }
             }
           }
         }
-      }
-    },
-    "rollerDevices": {
-      "type": "array",
-      "title": "Roller Devices",
-      "description": "Optional settings for Meross rolling motor devices.",
-      "items": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "title": "Name",
-            "description": "A label for this device, will be used as the HomeKit name if setting up a local device.",
-            "type": "string",
-            "required": true
-          },
-          "serialNumber": {
-            "title": "Device UUID",
-            "description": "Device UUIDs are 32 characters long, and can be found in the Homebridge log when the plugin starts.",
-            "type": "string",
-            "minLength": 32,
-            "maxLength": 32,
-            "required": true,
-            "condition": {
-              "functionBody": "return (model.rollerDevices && model.rollerDevices[arrayIndices] && model.rollerDevices[arrayIndices].name);"
-            }
-          },
-          "connection": {
-            "type": "string",
-            "title": "Connection Type",
-            "oneOf": [
-              {
-                "title": "Hybrid (Default)",
-                "enum": ["default"]
-              },
-              {
-                "title": "Force Cloud Control",
-                "enum": ["cloud"]
-              },
-              {
-                "title": "Force Local Control (with configured IP)",
-                "enum": ["local"]
+      },
+      "rollerDevices": {
+        "type": "array",
+        "title": "Roller Devices",
+        "description": "Optional settings for Meross rolling motor devices.",
+        "items": {
+          "type": "object",
+          "required": ["name", "serialNumber"],
+          "properties": {
+            "name": {
+              "title": "Name",
+              "description": "A label for this device, will be used as the HomeKit name if setting up a local device.",
+              "type": "string"
+            },
+            "serialNumber": {
+              "title": "Device UUID",
+              "description": "Device UUIDs are 32 characters long, and can be found in the Homebridge log when the plugin starts.",
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 32,
+              "condition": {
+                "functionBody": "return (model.rollerDevices && model.rollerDevices[arrayIndices] && model.rollerDevices[arrayIndices].name);"
               }
-            ],
-            "condition": {
-              "functionBody": "return (model.rollerDevices && model.rollerDevices[arrayIndices] && model.rollerDevices[arrayIndices].serialNumber && model.rollerDevices[arrayIndices].serialNumber.length === 32 && !model.rollerDevices[arrayIndices].ignoreDevice && model.username && model.password);"
-            }
-          },
-          "deviceUrl": {
-            "title": "Device IP",
-            "description": "Enter the IP address of this device for local connection.",
-            "type": "string",
-            "format": "ipv4",
-            "condition": {
-              "functionBody": "return (model.rollerDevices && model.rollerDevices[arrayIndices] && model.rollerDevices[arrayIndices].serialNumber && model.rollerDevices[arrayIndices].serialNumber.length === 32 && ((!model.username && !model.password && model.userkey) || (model.username && model.password && ((model.connection === 'local' && [undefined, 'local'].includes(model.rollerDevices[arrayIndices].connection)) || (model.connection !== 'local' && model.rollerDevices[arrayIndices].connection === 'local')))));"
-            }
-          },
-          "ignoreDevice": {
-            "type": "boolean",
-            "title": "Hide From HomeKit",
-            "description": "If true, this accessory will be removed and ignored from HomeKit.",
-            "condition": {
-              "functionBody": "return (model.rollerDevices && model.rollerDevices[arrayIndices] && model.rollerDevices[arrayIndices].serialNumber && model.rollerDevices[arrayIndices].serialNumber.length === 32);"
-            }
-          },
-          "model": {
-            "title": "Model",
-            "description": "The model of this device.",
-            "type": "string",
-            "oneOf": [
-              {
-                "title": "MRS100",
-                "enum": ["MRS100"]
-              },
-              {
-                "title": "MRS105",
-                "enum": ["MRS105"]
-              },
-              {
-                "title": "MRS200",
-                "enum": ["MRS200"]
+            },
+            "connection": {
+              "type": "string",
+              "title": "Connection Type",
+              "oneOf": [
+                {
+                  "title": "Hybrid (Default)",
+                  "enum": ["default"]
+                },
+                {
+                  "title": "Force Cloud Control",
+                  "enum": ["cloud"]
+                },
+                {
+                  "title": "Force Local Control (with configured IP)",
+                  "enum": ["local"]
+                }
+              ],
+              "condition": {
+                "functionBody": "return (model.rollerDevices && model.rollerDevices[arrayIndices] && model.rollerDevices[arrayIndices].serialNumber && model.rollerDevices[arrayIndices].serialNumber.length === 32 && !model.rollerDevices[arrayIndices].ignoreDevice && model.username && model.password);"
               }
-            ],
-            "condition": {
-              "functionBody": "return (model.rollerDevices && model.rollerDevices[arrayIndices] && model.rollerDevices[arrayIndices].serialNumber && model.rollerDevices[arrayIndices].serialNumber.length === 32 && !model.rollerDevices[arrayIndices].ignoreDevice && !model.username && !model.password && model.userkey);"
-            }
-          },
-          "reversePolarity": {
-            "type": "boolean",
-            "title": "Reverse Polarity",
-            "description": "If true, the plugin will reverse the open/close commands that it sends. This does not apply to accessories that appear as Window Blinds/Coverings in HomeKit.",
-            "condition": {
-              "functionBody": "return (model.rollerDevices && model.rollerDevices[arrayIndices] && model.rollerDevices[arrayIndices].serialNumber && model.rollerDevices[arrayIndices].serialNumber.length === 32 && !model.rollerDevices[arrayIndices].ignoreDevice);"
-            }
-          },
-          "showAs": {
-            "type": "string",
-            "title": "Show As",
-            "description": "Select the accessory type to show in HomeKit. Note you can only change this if your device already appears as a Window Blind/Covering in HomeKit.",
-            "oneOf": [
-              {
-                "title": "Window Blind/Covering (Default)",
-                "enum": ["default"]
-              },
-              {
-                "title": "Door",
-                "enum": ["door"]
-              },
-              {
-                "title": "Window",
-                "enum": ["window"]
+            },
+            "deviceUrl": {
+              "title": "Device IP",
+              "description": "Enter the IP address of this device for local connection.",
+              "type": "string",
+              "format": "ipv4",
+              "condition": {
+                "functionBody": "return (model.rollerDevices && model.rollerDevices[arrayIndices] && model.rollerDevices[arrayIndices].serialNumber && model.rollerDevices[arrayIndices].serialNumber.length === 32 && ((!model.username && !model.password && model.userkey) || (model.username && model.password && ((model.connection === 'local' && [undefined, 'local'].includes(model.rollerDevices[arrayIndices].connection)) || (model.connection !== 'local' && model.rollerDevices[arrayIndices].connection === 'local')))));"
               }
-            ],
-            "condition": {
-              "functionBody": "return (model.rollerDevices && model.rollerDevices[arrayIndices] && model.rollerDevices[arrayIndices].serialNumber && model.rollerDevices[arrayIndices].serialNumber.length === 32 && !model.rollerDevices[arrayIndices].ignoreDevice && !model.rollerDevices[arrayIndices].reversePolarity);"
-            }
-          },
-          "firmwareRevision": {
-            "title": "Firmware Version",
-            "type": "string",
-            "description": "For local devices, HomeKit will show this as the firmware version.",
-            "condition": {
-              "functionBody": "return (model.rollerDevices && model.rollerDevices[arrayIndices] && model.rollerDevices[arrayIndices].serialNumber && model.rollerDevices[arrayIndices].serialNumber.length === 32 && !model.rollerDevices[arrayIndices].ignoreDevice && model.rollerDevices[arrayIndices].deviceUrl);"
-            }
-          },
-          "userkey": {
-            "title": "Device (User) Key",
-            "type": "string",
-            "description": "Override the user key for this device if it is registered to a different Meross account.",
-            "condition": {
-              "functionBody": "return (model.rollerDevices && model.rollerDevices[arrayIndices] && model.rollerDevices[arrayIndices].serialNumber && model.rollerDevices[arrayIndices].serialNumber.length === 32 && !model.rollerDevices[arrayIndices].ignoreDevice && model.rollerDevices[arrayIndices].deviceUrl);"
+            },
+            "ignoreDevice": {
+              "type": "boolean",
+              "title": "Hide From HomeKit",
+              "description": "If true, this accessory will be removed and ignored from HomeKit.",
+              "condition": {
+                "functionBody": "return (model.rollerDevices && model.rollerDevices[arrayIndices] && model.rollerDevices[arrayIndices].serialNumber && model.rollerDevices[arrayIndices].serialNumber.length === 32);"
+              }
+            },
+            "model": {
+              "title": "Model",
+              "description": "The model of this device.",
+              "type": "string",
+              "oneOf": [
+                {
+                  "title": "MRS100",
+                  "enum": ["MRS100"]
+                },
+                {
+                  "title": "MRS105",
+                  "enum": ["MRS105"]
+                },
+                {
+                  "title": "MRS200",
+                  "enum": ["MRS200"]
+                }
+              ],
+              "condition": {
+                "functionBody": "return (model.rollerDevices && model.rollerDevices[arrayIndices] && model.rollerDevices[arrayIndices].serialNumber && model.rollerDevices[arrayIndices].serialNumber.length === 32 && !model.rollerDevices[arrayIndices].ignoreDevice && !model.username && !model.password && model.userkey);"
+              }
+            },
+            "reversePolarity": {
+              "type": "boolean",
+              "title": "Reverse Polarity",
+              "description": "If true, the plugin will reverse the open/close commands that it sends. This does not apply to accessories that appear as Window Blinds/Coverings in HomeKit.",
+              "condition": {
+                "functionBody": "return (model.rollerDevices && model.rollerDevices[arrayIndices] && model.rollerDevices[arrayIndices].serialNumber && model.rollerDevices[arrayIndices].serialNumber.length === 32 && !model.rollerDevices[arrayIndices].ignoreDevice);"
+              }
+            },
+            "showAs": {
+              "type": "string",
+              "title": "Show As",
+              "description": "Select the accessory type to show in HomeKit. Note you can only change this if your device already appears as a Window Blind/Covering in HomeKit.",
+              "oneOf": [
+                {
+                  "title": "Window Blind/Covering (Default)",
+                  "enum": ["default"]
+                },
+                {
+                  "title": "Door",
+                  "enum": ["door"]
+                },
+                {
+                  "title": "Window",
+                  "enum": ["window"]
+                }
+              ],
+              "condition": {
+                "functionBody": "return (model.rollerDevices && model.rollerDevices[arrayIndices] && model.rollerDevices[arrayIndices].serialNumber && model.rollerDevices[arrayIndices].serialNumber.length === 32 && !model.rollerDevices[arrayIndices].ignoreDevice && !model.rollerDevices[arrayIndices].reversePolarity);"
+              }
+            },
+            "firmwareRevision": {
+              "title": "Firmware Version",
+              "type": "string",
+              "description": "For local devices, HomeKit will show this as the firmware version.",
+              "condition": {
+                "functionBody": "return (model.rollerDevices && model.rollerDevices[arrayIndices] && model.rollerDevices[arrayIndices].serialNumber && model.rollerDevices[arrayIndices].serialNumber.length === 32 && !model.rollerDevices[arrayIndices].ignoreDevice && model.rollerDevices[arrayIndices].deviceUrl);"
+              }
+            },
+            "userkey": {
+              "title": "Device (User) Key",
+              "type": "string",
+              "description": "Override the user key for this device if it is registered to a different Meross account.",
+              "condition": {
+                "functionBody": "return (model.rollerDevices && model.rollerDevices[arrayIndices] && model.rollerDevices[arrayIndices].serialNumber && model.rollerDevices[arrayIndices].serialNumber.length === 32 && !model.rollerDevices[arrayIndices].ignoreDevice && model.rollerDevices[arrayIndices].deviceUrl);"
+              }
             }
           }
         }
-      }
-    },
-    "babyDevices": {
-      "type": "array",
-      "title": "Baby Devices",
-      "description": "Optional settings for Meross baby light/sound devices.",
-      "items": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "title": "Name",
-            "description": "A label for this device, will be used as the HomeKit name if setting up a local device.",
-            "type": "string",
-            "required": true
-          },
-          "serialNumber": {
-            "title": "Device UUID",
-            "description": "Device UUIDs are 32 characters long, and can be found in the Homebridge log when the plugin starts.",
-            "type": "string",
-            "minLength": 32,
-            "maxLength": 32,
-            "required": true,
-            "condition": {
-              "functionBody": "return (model.babyDevices && model.babyDevices[arrayIndices] && model.babyDevices[arrayIndices].name);"
-            }
-          },
-          "connection": {
-            "type": "string",
-            "title": "Connection Type",
-            "oneOf": [
-              {
-                "title": "Hybrid (Default)",
-                "enum": ["default"]
-              },
-              {
-                "title": "Force Cloud Control",
-                "enum": ["cloud"]
-              },
-              {
-                "title": "Force Local Control (with configured IP)",
-                "enum": ["local"]
+      },
+      "babyDevices": {
+        "type": "array",
+        "title": "Baby Devices",
+        "description": "Optional settings for Meross baby light/sound devices.",
+        "items": {
+          "type": "object",
+          "required": ["name", "serialNumber"],
+          "properties": {
+            "name": {
+              "title": "Name",
+              "description": "A label for this device, will be used as the HomeKit name if setting up a local device.",
+              "type": "string"
+            },
+            "serialNumber": {
+              "title": "Device UUID",
+              "description": "Device UUIDs are 32 characters long, and can be found in the Homebridge log when the plugin starts.",
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 32,
+              "condition": {
+                "functionBody": "return (model.babyDevices && model.babyDevices[arrayIndices] && model.babyDevices[arrayIndices].name);"
               }
-            ],
-            "condition": {
-              "functionBody": "return (model.babyDevices && model.babyDevices[arrayIndices] && model.babyDevices[arrayIndices].serialNumber && model.babyDevices[arrayIndices].serialNumber.length === 32 && !model.babyDevices[arrayIndices].ignoreDevice && model.username && model.password);"
-            }
-          },
-          "deviceUrl": {
-            "title": "Device IP",
-            "description": "Enter the IP address of this device for local connection.",
-            "type": "string",
-            "format": "ipv4",
-            "condition": {
-              "functionBody": "return (model.babyDevices && model.babyDevices[arrayIndices] && model.babyDevices[arrayIndices].serialNumber && model.babyDevices[arrayIndices].serialNumber.length === 32 && ((!model.username && !model.password && model.userkey) || (model.username && model.password && ((model.connection === 'local' && [undefined, 'local'].includes(model.babyDevices[arrayIndices].connection)) || (model.connection !== 'local' && model.babyDevices[arrayIndices].connection === 'local')))));"
-            }
-          },
-          "ignoreDevice": {
-            "type": "boolean",
-            "title": "Hide From HomeKit",
-            "description": "If true, this accessory will be removed and ignored from HomeKit.",
-            "condition": {
-              "functionBody": "return (model.babyDevices && model.babyDevices[arrayIndices] && model.babyDevices[arrayIndices].serialNumber && model.babyDevices[arrayIndices].serialNumber.length === 32);"
-            }
-          },
-          "model": {
-            "title": "Model",
-            "description": "The model of this device.",
-            "type": "string",
-            "oneOf": [
-              {
-                "title": "HP110A",
-                "enum": ["HP110A"]
-              },
-              {
-                "title": "HP110AHK",
-                "enum": ["HP110AHK"]
+            },
+            "connection": {
+              "type": "string",
+              "title": "Connection Type",
+              "oneOf": [
+                {
+                  "title": "Hybrid (Default)",
+                  "enum": ["default"]
+                },
+                {
+                  "title": "Force Cloud Control",
+                  "enum": ["cloud"]
+                },
+                {
+                  "title": "Force Local Control (with configured IP)",
+                  "enum": ["local"]
+                }
+              ],
+              "condition": {
+                "functionBody": "return (model.babyDevices && model.babyDevices[arrayIndices] && model.babyDevices[arrayIndices].serialNumber && model.babyDevices[arrayIndices].serialNumber.length === 32 && !model.babyDevices[arrayIndices].ignoreDevice && model.username && model.password);"
               }
-            ],
-            "condition": {
-              "functionBody": "return (model.babyDevices && model.babyDevices[arrayIndices] && model.babyDevices[arrayIndices].serialNumber && model.babyDevices[arrayIndices].serialNumber.length === 32 && !model.babyDevices[arrayIndices].ignoreDevice && !model.username && !model.password && model.userkey);"
-            }
-          },
-          "firmwareRevision": {
-            "title": "Firmware Version",
-            "type": "string",
-            "description": "For local devices, HomeKit will show this as the firmware version.",
-            "condition": {
-              "functionBody": "return (model.babyDevices && model.babyDevices[arrayIndices] && model.babyDevices[arrayIndices].serialNumber && model.babyDevices[arrayIndices].serialNumber.length === 32 && !model.babyDevices[arrayIndices].ignoreDevice && model.babyDevices[arrayIndices].deviceUrl);"
-            }
-          },
-          "userkey": {
-            "title": "Device (User) Key",
-            "type": "string",
-            "description": "Override the user key for this device if it is registered to a different Meross account.",
-            "condition": {
-              "functionBody": "return (model.babyDevices && model.babyDevices[arrayIndices] && model.babyDevices[arrayIndices].serialNumber && model.babyDevices[arrayIndices].serialNumber.length === 32 && !model.babyDevices[arrayIndices].ignoreDevice && model.babyDevices[arrayIndices].deviceUrl);"
+            },
+            "deviceUrl": {
+              "title": "Device IP",
+              "description": "Enter the IP address of this device for local connection.",
+              "type": "string",
+              "format": "ipv4",
+              "condition": {
+                "functionBody": "return (model.babyDevices && model.babyDevices[arrayIndices] && model.babyDevices[arrayIndices].serialNumber && model.babyDevices[arrayIndices].serialNumber.length === 32 && ((!model.username && !model.password && model.userkey) || (model.username && model.password && ((model.connection === 'local' && [undefined, 'local'].includes(model.babyDevices[arrayIndices].connection)) || (model.connection !== 'local' && model.babyDevices[arrayIndices].connection === 'local')))));"
+              }
+            },
+            "ignoreDevice": {
+              "type": "boolean",
+              "title": "Hide From HomeKit",
+              "description": "If true, this accessory will be removed and ignored from HomeKit.",
+              "condition": {
+                "functionBody": "return (model.babyDevices && model.babyDevices[arrayIndices] && model.babyDevices[arrayIndices].serialNumber && model.babyDevices[arrayIndices].serialNumber.length === 32);"
+              }
+            },
+            "model": {
+              "title": "Model",
+              "description": "The model of this device.",
+              "type": "string",
+              "oneOf": [
+                {
+                  "title": "HP110A",
+                  "enum": ["HP110A"]
+                },
+                {
+                  "title": "HP110AHK",
+                  "enum": ["HP110AHK"]
+                }
+              ],
+              "condition": {
+                "functionBody": "return (model.babyDevices && model.babyDevices[arrayIndices] && model.babyDevices[arrayIndices].serialNumber && model.babyDevices[arrayIndices].serialNumber.length === 32 && !model.babyDevices[arrayIndices].ignoreDevice && !model.username && !model.password && model.userkey);"
+              }
+            },
+            "firmwareRevision": {
+              "title": "Firmware Version",
+              "type": "string",
+              "description": "For local devices, HomeKit will show this as the firmware version.",
+              "condition": {
+                "functionBody": "return (model.babyDevices && model.babyDevices[arrayIndices] && model.babyDevices[arrayIndices].serialNumber && model.babyDevices[arrayIndices].serialNumber.length === 32 && !model.babyDevices[arrayIndices].ignoreDevice && model.babyDevices[arrayIndices].deviceUrl);"
+              }
+            },
+            "userkey": {
+              "title": "Device (User) Key",
+              "type": "string",
+              "description": "Override the user key for this device if it is registered to a different Meross account.",
+              "condition": {
+                "functionBody": "return (model.babyDevices && model.babyDevices[arrayIndices] && model.babyDevices[arrayIndices].serialNumber && model.babyDevices[arrayIndices].serialNumber.length === 32 && !model.babyDevices[arrayIndices].ignoreDevice && model.babyDevices[arrayIndices].deviceUrl);"
+              }
             }
           }
         }
-      }
-    },
-    "sensorDevices": {
-      "type": "array",
-      "title": "Sensor Devices",
-      "description": "Optional settings for Meross sensor hubs and subdevices.",
-      "items": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "title": "Name",
-            "description": "A label for this device, will be used as the HomeKit name if setting up a local device.",
-            "type": "string",
-            "required": true
-          },
-          "serialNumber": {
-            "title": "Device UUID",
-            "description": "Device UUIDs are 32 characters long, and can be found in the Homebridge log when the plugin starts.",
-            "type": "string",
-            "minLength": 32,
-            "maxLength": 32,
-            "required": true,
-            "condition": {
-              "functionBody": "return (model.sensorDevices && model.sensorDevices[arrayIndices] && model.sensorDevices[arrayIndices].name);"
-            }
-          },
-          "ignoreDevice": {
-            "type": "boolean",
-            "title": "Hide From HomeKit",
-            "description": "If true, this accessory will be removed and ignored from HomeKit.",
-            "condition": {
-              "functionBody": "return (model.sensorDevices && model.sensorDevices[arrayIndices] && model.sensorDevices[arrayIndices].serialNumber && model.sensorDevices[arrayIndices].serialNumber.length === 32);"
-            }
-          },
-          "model": {
-            "title": "Model",
-            "description": "The model of this device.",
-            "type": "string",
-            "oneOf": [
-              {
-                "title": "MSH300",
-                "enum": ["MSH300"]
-              },
-              {
-                "title": "MSH300HK",
-                "enum": ["MSH300HK"]
-              },
-              {
-                "title": "MSH400",
-                "enum": ["MSH400"]
-              },
-              {
-                "title": "MSH450",
-                "enum": ["MSH450"]
-              },
-              {
-                "title": "MS600",
-                "enum": ["MS600"]
+      },
+      "sensorDevices": {
+        "type": "array",
+        "title": "Sensor Devices",
+        "description": "Optional settings for Meross sensor hubs and subdevices.",
+        "items": {
+          "type": "object",
+          "required": ["name", "serialNumber"],
+          "properties": {
+            "name": {
+              "title": "Name",
+              "description": "A label for this device, will be used as the HomeKit name if setting up a local device.",
+              "type": "string"
+            },
+            "serialNumber": {
+              "title": "Device UUID",
+              "description": "Device UUIDs are 32 characters long, and can be found in the Homebridge log when the plugin starts.",
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 32,
+              "condition": {
+                "functionBody": "return (model.sensorDevices && model.sensorDevices[arrayIndices] && model.sensorDevices[arrayIndices].name);"
               }
-            ],
-            "condition": {
-              "functionBody": "return (model.sensorDevices && model.sensorDevices[arrayIndices] && model.sensorDevices[arrayIndices].serialNumber && model.sensorDevices[arrayIndices].serialNumber.length === 32 && !model.sensorDevices[arrayIndices].ignoreDevice && !model.username && !model.password && model.userkey);"
-            }
-          },
-          "ignoreSubdevices": {
-            "type": "string",
-            "title": "Ignore Subdevices",
-            "description": "A comma-separated list of subdevice ids to ignore for this device.",
-            "condition": {
-              "functionBody": "return (model.sensorDevices && model.sensorDevices[arrayIndices] && model.sensorDevices[arrayIndices].serialNumber && model.sensorDevices[arrayIndices].serialNumber.length === 32 && !model.sensorDevices[arrayIndices].ignoreDevice);"
-            }
-          },
-          "lowBattThreshold": {
-            "type": "integer",
-            "title": "Low Battery Threshold",
-            "description": "HomeKit will set the low battery status for a subdevice when its battery reaches this percentage level. Must be 1 or more.",
-            "placeholder": 20,
-            "minimum": 1,
-            "condition": {
-              "functionBody": "return (model.sensorDevices && model.sensorDevices[arrayIndices] && model.sensorDevices[arrayIndices].serialNumber && model.sensorDevices[arrayIndices].serialNumber.length === 32 && !model.sensorDevices[arrayIndices].ignoreDevice);"
+            },
+            "ignoreDevice": {
+              "type": "boolean",
+              "title": "Hide From HomeKit",
+              "description": "If true, this accessory will be removed and ignored from HomeKit.",
+              "condition": {
+                "functionBody": "return (model.sensorDevices && model.sensorDevices[arrayIndices] && model.sensorDevices[arrayIndices].serialNumber && model.sensorDevices[arrayIndices].serialNumber.length === 32);"
+              }
+            },
+            "model": {
+              "title": "Model",
+              "description": "The model of this device.",
+              "type": "string",
+              "oneOf": [
+                {
+                  "title": "MSH300",
+                  "enum": ["MSH300"]
+                },
+                {
+                  "title": "MSH300HK",
+                  "enum": ["MSH300HK"]
+                },
+                {
+                  "title": "MSH400",
+                  "enum": ["MSH400"]
+                },
+                {
+                  "title": "MSH450",
+                  "enum": ["MSH450"]
+                },
+                {
+                  "title": "MS600",
+                  "enum": ["MS600"]
+                }
+              ],
+              "condition": {
+                "functionBody": "return (model.sensorDevices && model.sensorDevices[arrayIndices] && model.sensorDevices[arrayIndices].serialNumber && model.sensorDevices[arrayIndices].serialNumber.length === 32 && !model.sensorDevices[arrayIndices].ignoreDevice && !model.username && !model.password && model.userkey);"
+              }
+            },
+            "ignoreSubdevices": {
+              "type": "string",
+              "title": "Ignore Subdevices",
+              "description": "A comma-separated list of subdevice ids to ignore for this device.",
+              "condition": {
+                "functionBody": "return (model.sensorDevices && model.sensorDevices[arrayIndices] && model.sensorDevices[arrayIndices].serialNumber && model.sensorDevices[arrayIndices].serialNumber.length === 32 && !model.sensorDevices[arrayIndices].ignoreDevice);"
+              }
+            },
+            "lowBattThreshold": {
+              "type": "integer",
+              "title": "Low Battery Threshold",
+              "description": "HomeKit will set the low battery status for a subdevice when its battery reaches this percentage level. Must be 1 or more.",
+              "placeholder": 20,
+              "minimum": 1,
+              "condition": {
+                "functionBody": "return (model.sensorDevices && model.sensorDevices[arrayIndices] && model.sensorDevices[arrayIndices].serialNumber && model.sensorDevices[arrayIndices].serialNumber.length === 32 && !model.sensorDevices[arrayIndices].ignoreDevice);"
+              }
             }
           }
         }

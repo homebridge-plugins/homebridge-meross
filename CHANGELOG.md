@@ -2,6 +2,12 @@
 
 All notable changes to `@homebridge-plugins/homebridge-meross` will be documented in this file.
 
+## v10.23.1 (Pending Release)
+
+### Changed
+
+- fix(schema): list the settings as properties, and the required fields of each device
+
 ## v10.23.0 (2026-12-27)
 
 ### Changed
