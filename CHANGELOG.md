@@ -8,6 +8,7 @@ All notable changes to `@homebridge-plugins/homebridge-meross` will be documente
 
 - docs: use the new certified by homebridge badge in the readme
 - fix(mqtt): never send a command later when it was already reported as failed
+- fix(heater): turn off a plug shown as a heater or cooler that is still on after a restart
 
 ## v10.23.1 (2026-12-28)
 
