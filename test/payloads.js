@@ -59,6 +59,35 @@ export const payloads = {
     },
   },
   /**
+   * Meross MTS200 wall thermostat, the thermostat part of Appliance.System.All.
+   *
+   * Issue #406. It is switched on (`onoff`), but does not heat (`state`), as the
+   * room is warmer than the target. Temperatures are tenths of a degree.
+   */
+  mts200OnIdle: {
+    issue: 406,
+    payload: {
+      mode: [
+        {
+          channel: 0,
+          onoff: 1,
+          mode: 4,
+          state: 0,
+          currentTemp: 235,
+          heatTemp: 240,
+          coolTemp: 180,
+          ecoTemp: 120,
+          manualTemp: 230,
+          warning: 0,
+          targetTemp: 230,
+          min: 50,
+          max: 350,
+          lmTime: 1645286420,
+        },
+      ],
+    },
+  },
+  /**
    * Meross MS600 presence sensor, namespace Appliance.Control.Sensor.LatestX.
    *
    * Issue #582. It reports a light level in lux and a presence value, either on

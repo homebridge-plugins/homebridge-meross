@@ -11,6 +11,7 @@ All notable changes to `@homebridge-plugins/homebridge-meross` will be documente
 - fix: hide a device from homekit when the user asks for it, also when it has an ip address set
 - fix: use the connection type set for a device when force local control is on for all others
 - fix(hub): always use the cloud for a hub, so its smoke and leak sensors keep working
+- fix(thermostat): show an mts200 or mts205 as on while the room is warm, so it can be turned off
 
 ## v10.23.2 (2026-12-29)
 

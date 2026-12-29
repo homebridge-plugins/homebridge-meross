@@ -233,3 +233,117 @@ describe('the mts215 thermostat, between heating cycles', () => {
     cleanup()
   })
 })
+
+/**
+ * The MTS200 showed as off as soon as the room was warm enough, because `state`
+ * was read as its switch. Turning it off then did nothing, as it seemed to be off
+ * already, and the heating came back on once the room had cooled down.
+ */
+describe('the mts200 thermostat, on a payload from a real device', () => {
+  const Handler = deviceTypes.deviceThermostat
+  const name = 'deviceThermostat'
+  const ON_IDLE = payloads.mts200OnIdle.payload
+
+  let built
+  let sent
+
+  beforeEach(() => {
+    vi.useFakeTimers()
+    sent = []
+    built = buildHandler(name, Handler, {
+      sendUpdate: async (_accessory, toSend) => {
+        sent.push(toSend.payload.mode[0])
+        return {}
+      },
+    })
+    expect(built.error).toBeUndefined()
+  })
+
+  afterEach(() => {
+    built.cleanup()
+    vi.useRealTimers()
+  })
+
+  const char = charName => built.accessory.getService('Thermostat').getCharacteristic(charName)
+  const reports = change => built.device.applyUpdate({
+    mode: [
+      {
+        ...ON_IDLE.mode[0],
+        ...change,
+      },
+    ],
+  })
+  const set = async (charName, value) => {
+    const done = char(charName).setHandler(value)
+    await vi.advanceTimersByTimeAsync(500)
+    await done
+  }
+  const shows = () => ({
+    target: char('TargetHeatingCoolingState').value,
+    current: char('CurrentHeatingCoolingState').value,
+  })
+
+  it('shows as on, and not heating, when the room is warm enough', () => {
+    built.device.applyUpdate(ON_IDLE)
+    expect(shows()).toEqual({ target: 1, current: 0 })
+  })
+
+  it('follows the device when it starts to heat, stops again, and is switched off', () => {
+    reports({ state: 1, currentTemp: 225 })
+    expect(shows()).toEqual({ target: 1, current: 1 })
+    reports({ state: 0 })
+    expect(shows()).toEqual({ target: 1, current: 0 })
+    reports({ onoff: 0, state: 0 })
+    expect(shows()).toEqual({ target: 0, current: 0 })
+  })
+
+  it('does not go on showing as heating after a restart', () => {
+    reports({ state: 1 })
+    const { accessory } = built
+    const restarted = new Handler(built.platform, accessory)
+    clearInterval(accessory.refreshInterval)
+
+    // Nothing else changed, only the heating stopped while Homebridge was down
+    restarted.applyUpdate({
+      mode: [
+        { ...ON_IDLE.mode[0], state: 0 },
+      ],
+    })
+    expect(shows()).toEqual({ target: 1, current: 0 })
+  })
+
+  it('is turned off when the room is warm enough', async () => {
+    built.device.applyUpdate(ON_IDLE)
+    await set('TargetHeatingCoolingState', 0)
+    expect(sent).toEqual([
+      { channel: 0, onoff: 0 },
+    ])
+  })
+
+  it('is told to turn off even when it seems to be off already, but not to turn on twice', async () => {
+    reports({ onoff: 0 })
+    await set('TargetHeatingCoolingState', 0)
+    expect(sent).toEqual([
+      { channel: 0, onoff: 0 },
+    ])
+
+    await set('TargetHeatingCoolingState', 1)
+    await set('TargetHeatingCoolingState', 1)
+    expect(sent).toEqual([
+      { channel: 0, onoff: 0 },
+      { channel: 0, onoff: 1 },
+    ])
+  })
+
+  it('does not show as heating because of a new target, until the device says so', async () => {
+    reports({ onoff: 0 })
+    await set('TargetTemperature', 30)
+    expect(shows()).toEqual({ target: 0, current: 0 })
+  })
+
+  it('stays on in homekit after a mode was picked', async () => {
+    built.device.applyUpdate(ON_IDLE)
+    await set('ValveEconomyMode', true)
+    expect(built.device.cacheState).toBe(1)
+  })
+})
