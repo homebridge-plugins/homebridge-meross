@@ -1,0 +1,315 @@
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { FakeAccessory, FakeCharacteristic } from './harness.js'
+
+/**
+ * The clean-up at the end of start-up removes accessories, and their rooms and
+ * automations in HomeKit are lost with them. So it may only remove a device that is
+ * really gone, or that the user has hidden, and never one that just cannot be used.
+ */
+
+vi.mock('axios', () => ({
+  default: vi.fn(),
+}))
+vi.mock('../lib/utils/custom-chars.js', () => ({ default: class {} }))
+vi.mock('../lib/utils/eve-chars.js', () => ({ currentConsumptionUUID: 'consumption', default: class {} }))
+vi.mock('../lib/fakegato/fakegato-history.js', () => ({
+  default: () => class {},
+}))
+
+// Every device handler is replaced by one that only records it was built
+const built = vi.hoisted(() => [])
+vi.mock('../lib/device/index.js', () => {
+  class FakeHandler {
+    constructor(platform, accessory) {
+      built.push(`${accessory.UUID} ${accessory.context.connection}`)
+    }
+  }
+  return {
+    default: new Proxy({}, {
+      get: () => FakeHandler,
+    }),
+  }
+})
+
+const axios = (await import('axios')).default
+const Platform = (await import('../lib/platform.js')).default
+const { defaultConfig } = (await import('../lib/utils/constants.js')).default
+
+// The settings of a user are written into this one, so each test starts with a copy
+const cleanConfig = { ...defaultConfig }
+
+const LOGIN = { username: 'someone@example.com', password: 'test-password' }
+const USER_KEY = '0123456789abcdef0123456789abcdef'
+const PLUG = 'aaaa0000000000000000000000000001'
+const OTHER_PLUG = 'bbbb0000000000000000000000000002'
+
+let platform
+let api
+let log
+let storagePath
+
+beforeEach(() => {
+  built.length = 0
+  axios.mockReset()
+  Object.assign(defaultConfig, cleanConfig)
+  storagePath = mkdtempSync(join(tmpdir(), 'meross-clean-up-'))
+})
+
+afterEach(() => {
+  platform.pluginShutdown()
+  rmSync(storagePath, { recursive: true, force: true })
+})
+
+/** A device in the list that Meross sends */
+function onAccount(uuid, more = {}) {
+  return {
+    uuid,
+    deviceType: 'mss110',
+    devName: 'Plug',
+    channels: [{}],
+    fmwareVersion: '1.0.0',
+    ...more,
+  }
+}
+
+/** Meross answers the login, and then sends this device list */
+function merossSends(devices, subdevices = []) {
+  axios.mockImplementation(async ({ url }) => {
+    switch (url.split('/').pop()) {
+      case 'signIn':
+        return {
+          data: {
+            apiStatus: 0,
+            data: { key: 'key', token: 'token', userid: '1' },
+          },
+        }
+      case 'getSubDevices':
+        return {
+          data: { apiStatus: 0, info: 'Success', data: subdevices },
+        }
+      default:
+        return {
+          data: { apiStatus: 0, info: 'Success', data: devices },
+        }
+    }
+  })
+}
+
+/** An accessory that Homebridge restores, from a time when its device worked */
+function restored(serialNumber, connection, channel = '') {
+  return {
+    UUID: `uuid-${serialNumber}${channel}`,
+    displayName: `Plug ${serialNumber}${channel}`,
+    context: { connection, serialNumber },
+    services: [
+      {
+        UUID: 'Switch',
+        characteristics: [
+          new FakeCharacteristic('On'),
+        ],
+      },
+    ],
+    getService: () => ({
+      updateCharacteristic() {},
+    }),
+  }
+}
+
+async function start(config, cached) {
+  log = vi.fn()
+  log.warn = vi.fn()
+  log.error = vi.fn()
+  log.debug = vi.fn()
+  api = {
+    versionGreaterOrEqual: () => true,
+    serverVersion: '2.0.0',
+    on: vi.fn(),
+    user: {
+      storagePath: () => storagePath,
+    },
+    hap: {
+      HAPStatus: { SUCCESS: 0, SERVICE_COMMUNICATION_FAILURE: -70402 },
+      HapStatusError: class extends Error {},
+      HAPLibraryVersion: () => '1.0.0',
+      Service: {
+        AccessoryInformation: { UUID: 'info' },
+      },
+      Characteristic: {
+        ConfiguredName: { UUID: 'ConfiguredName' },
+        Name: { UUID: 'Name' },
+      },
+      uuid: {
+        generate: input => `uuid-${input}`,
+      },
+    },
+    platformAccessory: class extends FakeAccessory {
+      constructor(...args) {
+        super(...args)
+        this.services = []
+        this.getService = () => ({
+          setCharacteristic() {
+            return this
+          },
+          updateCharacteristic() {},
+        })
+      }
+    },
+    registerPlatformAccessories: vi.fn(),
+    unregisterPlatformAccessories: vi.fn(),
+    updatePlatformAccessories: vi.fn(),
+  }
+  platform = new Platform(log, { platform: 'Meross', ...config }, api)
+  cached.forEach(accessory => platform.configureAccessory(accessory))
+  await platform.pluginSetup()
+  // A hub asks for its sensors after the set-up of the others is done
+  await new Promise(resolve => setTimeout(resolve, 0))
+}
+
+const uuids = fn => fn.mock.calls.flatMap(([, , accessories]) => accessories.map(({ UUID }) => UUID))
+const removed = () => uuids(api.unregisterPlatformAccessories)
+const added = () => uuids(api.registerPlatformAccessories)
+const warnings = () => log.warn.mock.calls.map(call => call.join(' ')).join('\n')
+function saysNoResponse({ services: [{ characteristics: [on] }] }) {
+  try {
+    on.getHandler?.()
+    return false
+  } catch {
+    return true
+  }
+}
+
+function withAddress(serialNumber, more = {}) {
+  return {
+    serialNumber,
+    name: 'Plug',
+    model: 'MSS110',
+    deviceUrl: '192.0.2.10',
+    ...more,
+  }
+}
+
+describe('the clean-up with "Force Local Control"', () => {
+  const forced = { ...LOGIN, connection: 'local' }
+
+  // `hybrid` is the first start with the setting on, and `local` each one after it
+  it.each(['hybrid', 'local'])('keeps a %s device on the account that has no ip address yet', async (connection) => {
+    merossSends([
+      onAccount(PLUG),
+      onAccount(OTHER_PLUG),
+    ])
+    const plug = restored(PLUG, connection)
+    const other = restored(OTHER_PLUG, connection)
+    await start({
+      ...forced,
+      singleDevices: [
+        withAddress(OTHER_PLUG),
+      ],
+    }, [plug, other])
+
+    expect(removed()).toEqual([])
+    expect(saysNoResponse(plug)).toBe(true)
+    expect(warnings()).toMatch(new RegExp(`${PLUG}.*IP address is not in the config`))
+
+    // The one with an address works as before
+    expect(saysNoResponse(other)).toBe(false)
+    expect(built).toEqual([`uuid-${OTHER_PLUG} local`])
+    expect(warnings()).not.toContain(OTHER_PLUG)
+  })
+
+  it('keeps each channel of a device with more than one', async () => {
+    merossSends([
+      onAccount(PLUG, {
+        deviceType: 'mss620',
+        channels: [{}, {}, {}],
+      }),
+    ])
+    await start(forced, ['0', '1', '2'].map(channel => restored(PLUG, 'local', channel)))
+
+    expect(removed()).toEqual([])
+  })
+
+  it('does not add a new accessory for a device that it cannot reach', async () => {
+    merossSends([
+      onAccount(PLUG),
+    ])
+    await start(forced, [])
+
+    expect(added()).toEqual([])
+    expect(warnings()).toContain(PLUG)
+  })
+
+  it('removes a device that is gone from the account', async () => {
+    merossSends([
+      onAccount(OTHER_PLUG),
+    ])
+    await start(forced, [
+      restored(PLUG, 'local'),
+      restored(OTHER_PLUG, 'local'),
+    ])
+
+    expect(removed()).toEqual([`uuid-${PLUG}`])
+  })
+
+  it('removes a device that the user has hidden', async () => {
+    merossSends([
+      onAccount(PLUG),
+      onAccount(OTHER_PLUG),
+    ])
+    await start({
+      ...forced,
+      singleDevices: [
+        { serialNumber: PLUG, name: 'Plug', ignoreDevice: true },
+      ],
+    }, [
+      restored(PLUG, 'local'),
+      restored(OTHER_PLUG, 'local'),
+    ])
+
+    expect(removed()).toEqual([`uuid-${PLUG}`])
+  })
+
+  it('removes nothing when the login is refused, as the account is then not known', async () => {
+    axios.mockResolvedValue({
+      data: { apiStatus: 1008, info: 'Not registered', data: {} },
+    })
+    await start({ ...forced, userkey: USER_KEY }, [
+      restored(PLUG, 'local'),
+      restored(OTHER_PLUG, 'hybrid'),
+    ])
+
+    expect(removed()).toEqual([])
+  })
+})
+
+describe('the clean-up without "Force Local Control"', () => {
+  it.each(['cloud', 'hybrid'])('removes a %s device that is gone from the account, and no other', async (connection) => {
+    merossSends([
+      onAccount(OTHER_PLUG),
+    ])
+    await start(LOGIN, [
+      restored(PLUG, connection),
+      restored(OTHER_PLUG, connection),
+    ])
+
+    expect(removed()).toEqual([`uuid-${PLUG}`])
+  })
+
+  it('removes a device that is gone from the config, when there is only a user key', async () => {
+    await start({
+      userkey: USER_KEY,
+      singleDevices: [
+        withAddress(OTHER_PLUG),
+      ],
+    }, [
+      restored(PLUG, 'local'),
+      restored(OTHER_PLUG, 'local'),
+    ])
+
+    expect(removed()).toEqual([`uuid-${PLUG}`])
+  })
+})

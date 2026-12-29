@@ -7,6 +7,7 @@ All notable changes to `@homebridge-plugins/homebridge-meross` will be documente
 ### Changed
 
 - chore(deps): update the antfu eslint config to v11
+- fix: keep a device in homekit when local control is forced and it has no ip address set
 
 ## v10.23.2 (2026-12-29)
 
