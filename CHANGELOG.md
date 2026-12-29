@@ -2,7 +2,7 @@
 
 All notable changes to `@homebridge-plugins/homebridge-meross` will be documented in this file.
 
-## v10.23.2 (Pending Release)
+## v10.23.2 (2026-12-29)
 
 ### Changed
 
