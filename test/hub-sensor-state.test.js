@@ -21,9 +21,10 @@ const HUB_SERIAL = '000000000000000000000000abcdef01'
  * @returns {object} the hub and sensor handlers, and the sensor accessory
  */
 function hubWith(handler, id, poll = {}) {
+  const answer = { poll }
   const platform = makePlatform({
     sendUpdate: async () => ({
-      data: { payload: poll },
+      data: { payload: answer.poll },
     }),
   })
   const hubAcc = makeAccessory('Hub', { serialNumber: HUB_SERIAL, model: 'MSH300' })
@@ -36,6 +37,15 @@ function hubWith(handler, id, poll = {}) {
   return {
     hub,
     subAcc,
+    // The next status request, with a new answer
+    pollWith: (subdevice) => {
+      answer.poll = digestWith(subdevice)
+      // The queue of the hub leaves some time between two requests
+      return Promise.all([
+        hub.requestUpdate(),
+        vi.advanceTimersByTimeAsync(300),
+      ])
+    },
     cleanup: () => clearInterval(hubAcc.refreshInterval),
   }
 }
@@ -328,5 +338,86 @@ describe('a hub leak sensor after a restart of Homebridge', () => {
     restartWith(0, digestWith({ id: '0701', status: 2 }))
     await built.hub.requestUpdate()
     expect(() => leak().getHandler()).toThrow(built.subAcc.control.hapErr)
+  })
+})
+
+/**
+ * A hub goes on listing a sensor with an empty battery, with status 2. In issue #102
+ * that was so for each sensor that had no working battery, without any reading. A
+ * smoke alarm in that state watches nothing, and still showed "no smoke".
+ */
+describe.each([
+  [
+    'deviceHubSmoke',
+    'SmokeSensor',
+    'SmokeDetected',
+    'smokeAlarm',
+    { status: 170 },
+    { status: 25 },
+  ],
+  [
+    'deviceHubLeak',
+    'LeakSensor',
+    'LeakDetected',
+    'waterLeak',
+    { latestWaterLeak: 0 },
+    { latestWaterLeak: 1 },
+  ],
+  [
+    'deviceHubContact',
+    'ContactSensor',
+    'ContactSensorState',
+    'doorWindow',
+    { status: 0 },
+    { status: 1 },
+  ],
+])('a %s that the hub cannot reach', (handler, service, charName, key, safe, alarm) => {
+  const id = '0801'
+  let built
+
+  beforeEach(async () => {
+    vi.useFakeTimers()
+    built = hubWith(handler, id)
+    await built.pollWith({ id, status: 1, [key]: safe })
+  })
+
+  afterEach(() => {
+    built.cleanup()
+    vi.useRealTimers()
+  })
+
+  const read = () => built.subAcc.getService(service).getCharacteristic(charName).getHandler()
+  const expectNoResponse = () => expect(read).toThrow(built.subAcc.control.hapErr)
+
+  it.each([
+    ['without a reading', {}],
+    [
+      'with its last reading',
+      { [key]: safe },
+    ],
+  ])('shows no response when it is listed %s, and its value again once it is back', async (_label, reading) => {
+    expect(read()).toBe(0)
+    await built.pollWith({ id, status: 2, ...reading })
+    expectNoResponse()
+    await built.pollWith({ id, status: 2, ...reading })
+    expectNoResponse()
+
+    await built.pollWith({ id, status: 1, [key]: safe })
+    expect(read()).toBe(0)
+
+    // Said once each, and not at every poll
+    expect(built.subAcc.logWarn.messages()).toEqual(['has been reported [offline]'])
+    expect(built.subAcc.log.messages()).toEqual(['has been reported [online]'])
+  })
+
+  it('shows what it sends itself at once, without waiting for the next poll', async () => {
+    await built.pollWith({ id, status: 2 })
+    built.hub.receiveUpdate(pushOf(key, { id, ...alarm }))
+    expect(read()).toBe(1)
+  })
+
+  it('goes on showing its value when the hub gives no status for it', async () => {
+    await built.pollWith({ id, [key]: alarm })
+    expect(read()).toBe(1)
   })
 })
