@@ -420,3 +420,80 @@ describe('a hub with "Force Local Control"', () => {
     expect(built).toEqual([`uuid-${HUB} cloud`, `uuid-${HUB}0301 cloud`])
   })
 })
+
+describe('the clean-up when Meross sends an empty device list', () => {
+  const cached = () => [
+    restored(PLUG, 'hybrid'),
+    restored(OTHER_PLUG, 'local'),
+  ]
+
+  it('removes nothing, and says why', async () => {
+    merossSends([])
+    await start(LOGIN, cached())
+
+    expect(removed()).toEqual([])
+    expect(warnings()).toContain('no devices on the account')
+  })
+
+  it('logs in again when the empty list comes with an expired login', async () => {
+    let logins = 0
+    axios.mockImplementation(async ({ url }) => {
+      if (url.endsWith('signIn')) {
+        logins += 1
+        return {
+          data: {
+            apiStatus: 0,
+            data: { key: 'key', token: 'token', userid: '1' },
+          },
+        }
+      }
+      // The first login is no longer good by the time the list is asked for
+      return {
+        data: logins === 1
+          ? { apiStatus: 1022, info: 'Token error', data: [] }
+          : {
+              apiStatus: 0,
+              data: [
+                onAccount(PLUG),
+                onAccount(OTHER_PLUG),
+              ],
+            },
+      }
+    })
+    await start(LOGIN, cached())
+
+    expect(logins).toBe(2)
+    expect(removed()).toEqual([])
+    expect(built).toHaveLength(2)
+  })
+
+  it('says nothing when there are no accessories either', async () => {
+    merossSends([])
+    await start(LOGIN, [])
+
+    expect(warnings()).not.toContain('no devices on the account')
+  })
+
+  it('still removes a device that the user has hidden', async () => {
+    merossSends([])
+    await start({
+      ...LOGIN,
+      singleDevices: [
+        { serialNumber: PLUG, name: 'Plug', ignoreDevice: true },
+      ],
+    }, cached())
+
+    expect(removed()).toEqual([`uuid-${PLUG}`])
+  })
+
+  it('is not the same as a list with only devices that the user leaves out', async () => {
+    merossSends([
+      onAccount(PLUG, { deviceType: 'mss115', hdwareVersion: '9.0.0' }),
+    ])
+    await start({ ...LOGIN, ignoreMatter: true }, [
+      restored(PLUG, 'hybrid'),
+    ])
+
+    expect(removed()).toEqual([`uuid-${PLUG}`])
+  })
+})
