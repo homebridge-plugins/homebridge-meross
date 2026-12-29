@@ -34,6 +34,7 @@ function nameProxy() {
 class FakeCharacteristic {
   constructor(name) {
     this.name = name
+    this.UUID = name
     this.props = {}
     this.value = defaultValueFor(name)
   }
@@ -45,6 +46,16 @@ class FakeCharacteristic {
 
   onSet(fn) {
     this.setHandler = fn
+    return this
+  }
+
+  removeOnGet() {
+    this.getHandler = undefined
+    return this
+  }
+
+  removeOnSet() {
+    this.setHandler = undefined
     return this
   }
 

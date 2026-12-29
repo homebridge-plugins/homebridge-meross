@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import storage from 'node-persist'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { FakeAccessory } from './harness.js'
+import { FakeAccessory, FakeCharacteristic } from './harness.js'
 
 /**
  * When Meross had a server problem while Homebridge started, the saved login
@@ -17,7 +17,7 @@ vi.mock('axios', () => ({
   default: vi.fn(),
 }))
 vi.mock('../lib/utils/custom-chars.js', () => ({ default: class {} }))
-vi.mock('../lib/utils/eve-chars.js', () => ({ default: class {} }))
+vi.mock('../lib/utils/eve-chars.js', () => ({ currentConsumptionUUID: 'consumption', default: class {} }))
 vi.mock('../lib/fakegato/fakegato-history.js', () => ({
   default: () => class {},
 }))
@@ -44,14 +44,6 @@ const USERNAME = 'someone@example.com'
 const SAVED_LOGIN = `${USERNAME}:::saved-key:::saved-token:::1:::iotx.meross.com`
 const CLOUD_PLUG = 'cloud0000000000000000000000000001'
 const LOCAL_PLUG = 'local0000000000000000000000000001'
-
-function nameProxy() {
-  return new Proxy({}, {
-    get: (_target, prop) => (typeof prop === 'string'
-      ? prop
-      : undefined),
-  })
-}
 
 function cloudDevice(uuid) {
   return {
@@ -94,7 +86,7 @@ afterEach(() => {
   rmSync(storagePath, { recursive: true, force: true })
 })
 
-function start(config = {}) {
+function start(config = {}, { cached = [] } = {}) {
   const log = vi.fn()
   log.warn = vi.fn()
   log.error = vi.fn()
@@ -112,9 +104,16 @@ function start(config = {}) {
       storagePath: () => storagePath,
     },
     hap: {
+      HAPStatus: { SUCCESS: 0, SERVICE_COMMUNICATION_FAILURE: -70402 },
+      HapStatusError: class extends Error {},
       HAPLibraryVersion: () => '1.0.0',
-      Service: nameProxy(),
-      Characteristic: nameProxy(),
+      Service: {
+        AccessoryInformation: { UUID: 'info' },
+      },
+      Characteristic: {
+        ConfiguredName: { UUID: 'ConfiguredName' },
+        Name: { UUID: 'Name' },
+      },
       uuid: {
         generate: input => `uuid-${input}`,
       },
@@ -135,6 +134,7 @@ function start(config = {}) {
     unregisterPlatformAccessories: vi.fn(),
     updatePlatformAccessories: vi.fn(),
   })
+  cached.forEach(accessory => platform.configureAccessory(accessory))
   return platform.pluginSetup()
 }
 
@@ -165,6 +165,51 @@ describe('a Meross server problem while Homebridge starts', () => {
     expect(requests()).toEqual(['devList', 'devList', 'devList'])
     expect(built).toEqual([`${CLOUD_PLUG} hybrid`])
     expect(await savedLogin()).toBe(SAVED_LOGIN)
+  })
+
+  it('refuses commands to a restored accessory, until its device is set up', async () => {
+    const on = new FakeCharacteristic('On')
+    const name = new FakeCharacteristic('Name')
+    const accessory = {
+      UUID: `uuid-${CLOUD_PLUG}`,
+      displayName: 'Garage',
+      context: { connection: 'hybrid', serialNumber: CLOUD_PLUG },
+      services: [
+        {
+          UUID: 'Switch',
+          characteristics: [on],
+        },
+        {
+          UUID: 'info',
+          characteristics: [name],
+        },
+      ],
+      getService: () => ({
+        updateCharacteristic() {},
+      }),
+    }
+    axios.mockRejectedValueOnce(serverError(503))
+    axios.mockResolvedValue({
+      data: {
+        apiStatus: 0,
+        data: [
+          cloudDevice(CLOUD_PLUG),
+        ],
+      },
+    })
+
+    const started = start({}, {
+      cached: [accessory],
+    })
+    await vi.waitFor(() => expect(axios).toHaveBeenCalledTimes(1))
+    expect(() => on.getHandler()).toThrow()
+    expect(() => on.setHandler(false)).toThrow()
+    expect(name.getHandler).toBeUndefined()
+
+    await vi.advanceTimersByTimeAsync(30000)
+    await started
+    expect(built).toEqual([`${CLOUD_PLUG} hybrid`])
+    expect(on).toMatchObject({ getHandler: undefined, setHandler: undefined, statusCode: 0 })
   })
 
   it('does not lose the saved login when a new login fails as well', async () => {

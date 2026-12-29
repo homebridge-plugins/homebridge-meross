@@ -31,6 +31,14 @@ class FakeCharacteristic {
     return this
   }
 
+  onGet() {
+    return this
+  }
+
+  onSet() {
+    return this
+  }
+
   getDefaultValue() {
     return 0
   }
@@ -43,7 +51,10 @@ function makeApi() {
     on: vi.fn(),
     hap: {
       HAPLibraryVersion: () => '1.0.0',
-      Characteristic: FakeCharacteristic,
+      Service: {
+        AccessoryInformation: { UUID: 'info' },
+      },
+      Characteristic: Object.assign(FakeCharacteristic, { ConfiguredName: {}, Name: {} }),
       Formats,
       Perms,
     },

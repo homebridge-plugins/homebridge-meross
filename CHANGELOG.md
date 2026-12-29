@@ -13,6 +13,7 @@ All notable changes to `@homebridge-plugins/homebridge-meross` will be documente
 - fix(valve): stop homebridge from crashing when turning off a mode of a radiator valve fails
 - fix(log): leave the user key of a device or account out of the log
 - fix(heater): turn off a plug shown as a heater or cooler when its sensor stops reporting
+- fix: show no response for a restored accessory until its device is set up
 
 ## v10.23.1 (2026-12-28)
 
