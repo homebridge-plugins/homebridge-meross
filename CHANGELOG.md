@@ -18,6 +18,7 @@ All notable changes to `@homebridge-plugins/homebridge-meross` will be documente
 - fix: keep all devices in homekit when meross sends an empty device list
 - fix(garage): show the real state of a door when the answer to a command comes too late
 - fix(hub): show no response for a smoke, leak or contact sensor that the hub reports as offline
+- chore(deps): dependency updates
 
 ## v10.23.2 (2026-12-29)
 
