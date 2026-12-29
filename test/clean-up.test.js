@@ -243,6 +243,27 @@ describe('the clean-up with "Force Local Control"', () => {
     expect(warnings()).toContain(PLUG)
   })
 
+  it.each([
+    ['cloud', 'cloud'],
+    ['default', 'hybrid'],
+  ])('sets up a device with its own connection type (%s), without an ip address', async (own, used) => {
+    merossSends([
+      onAccount(PLUG),
+    ])
+    const plug = restored(PLUG, 'local')
+    await start({
+      ...forced,
+      singleDevices: [
+        { serialNumber: PLUG, name: 'Plug', connection: own },
+      ],
+    }, [plug])
+
+    expect(removed()).toEqual([])
+    expect(built).toEqual([`uuid-${PLUG} ${used}`])
+    expect(saysNoResponse(plug)).toBe(false)
+    expect(warnings()).not.toContain(PLUG)
+  })
+
   it('removes a device that is gone from the account', async () => {
     merossSends([
       onAccount(OTHER_PLUG),
