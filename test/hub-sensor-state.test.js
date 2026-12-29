@@ -269,3 +269,64 @@ describe('a hub MS100 temperature and humidity sensor', () => {
     expect(charValue(built.subAcc, 'HumiditySensor', 'CurrentRelativeHumidity')).toBe(64)
   })
 })
+
+/**
+ * Homebridge restarting during a leak, such as after a power cut, wrote "no leak"
+ * without asking the hub. That stayed until the hub was reached.
+ */
+describe('a hub leak sensor after a restart of Homebridge', () => {
+  let built
+
+  beforeEach(() => {
+    vi.useFakeTimers()
+  })
+
+  afterEach(() => {
+    built?.cleanup()
+    vi.useRealTimers()
+  })
+
+  const leak = () => built.subAcc.getService('LeakSensor').getCharacteristic('LeakDetected')
+  const report = latestWaterLeak => digestWith({
+    id: '0701',
+    status: 1,
+    waterLeak: { latestWaterLeak },
+  })
+
+  /** Restart with what HomeKit showed last, and a hub that answers a poll with this */
+  function restartWith(lastValue, poll) {
+    built = hubWith('deviceHubLeak', '0701', poll)
+    leak().value = lastValue
+    built.subAcc.control = new deviceTypes.deviceHubLeak(built.subAcc.control.platform, built.subAcc)
+  }
+
+  it.each([0, 1])('keeps the last value (%s), and shows no response until the hub answers', (lastValue) => {
+    restartWith(lastValue)
+    expect(leak().value).toBe(lastValue)
+    expect(() => leak().getHandler()).toThrow(built.subAcc.control.hapErr)
+  })
+
+  it.each([
+    [0, 0],
+    [0, 1],
+    [1, 0],
+    [1, 1],
+  ])('shows what the hub answers (last value %s, now %s)', async (lastValue, now) => {
+    restartWith(lastValue, report(now))
+    await built.hub.requestUpdate()
+
+    expect(leak().value).toBe(now)
+    expect(leak().getHandler()).toBe(now)
+
+    // And follows it from there
+    built.hub.receiveUpdate(pushOf('waterLeak', { id: '0701', latestWaterLeak: 1 - now }))
+    expect(leak().value).toBe(1 - now)
+    expect(leak().getHandler()).toBe(1 - now)
+  })
+
+  it('goes on showing no response when the hub answers without a leak status', async () => {
+    restartWith(0, digestWith({ id: '0701', status: 2 }))
+    await built.hub.requestUpdate()
+    expect(() => leak().getHandler()).toThrow(built.subAcc.control.hapErr)
+  })
+})
