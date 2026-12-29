@@ -313,3 +313,37 @@ describe('the clean-up without "Force Local Control"', () => {
     expect(removed()).toEqual([`uuid-${PLUG}`])
   })
 })
+
+describe('a hidden device that has an ip address in the config', () => {
+  const config = {
+    singleDevices: [
+      withAddress(PLUG, { ignoreDevice: true }),
+      withAddress(OTHER_PLUG),
+    ],
+  }
+  const cached = () => [
+    restored(PLUG, 'local'),
+    restored(OTHER_PLUG, 'local'),
+  ]
+
+  it('is removed, and the others stay', async () => {
+    merossSends([
+      onAccount(PLUG),
+      onAccount(OTHER_PLUG),
+    ])
+    await start({
+      ...LOGIN,
+      ...config,
+    }, cached())
+
+    expect(removed()).toEqual([`uuid-${PLUG}`])
+    expect(built).toEqual([`uuid-${OTHER_PLUG} local`])
+  })
+
+  it('is removed and not set up when there is only a user key', async () => {
+    await start({ userkey: USER_KEY, ...config }, cached())
+
+    expect(removed()).toEqual([`uuid-${PLUG}`])
+    expect(built).toEqual([`uuid-${OTHER_PLUG} local`])
+  })
+})
