@@ -16,6 +16,7 @@ All notable changes to `@homebridge-plugins/homebridge-meross` will be documente
 - fix(garage): stop showing a door as opening or closing after the command to it failed
 - fix(sensor): keep the full status of a presence sensor out of the normal log
 - fix: keep all devices in homekit when meross sends an empty device list
+- fix(garage): show the real state of a door when the answer to a command comes too late
 
 ## v10.23.2 (2026-12-29)
 

@@ -51,6 +51,15 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
+/** A message from the device in answer to the last one that was sent to it */
+function answer() {
+  const { header } = JSON.parse(broker.publish.mock.lastCall[1])
+  broker.emit('message', 'topic', JSON.stringify({
+    header: { from: '/appliance/uuid1/publish', messageId: header.messageId },
+    payload: {},
+  }))
+}
+
 const published = () => broker.publish.mock.calls.map(([, data]) => JSON.parse(data).payload.state.open)
 const failure = promise => promise.catch(err => err)
 
@@ -112,5 +121,36 @@ describe('a cloud command given while the connection is down', () => {
 
     expect((await result).name).toBe('TimeoutError')
     expect(broker.publish).not.toHaveBeenCalled()
+  })
+})
+
+describe('a cloud message while the connection is there, when the local try took time as well', () => {
+  beforeEach(() => {
+    broker.emit('connect')
+  })
+
+  it('is reported as failed in time when it is a command, so before the queue of the device gives up', async () => {
+    const result = failure(client.sendUpdate(accessory, door(1), 5500))
+    await vi.advanceTimersByTimeAsync(5500)
+    answer()
+
+    expect((await result).name).toBe('TimeoutError')
+  })
+
+  it('still gets its answer when it is a command and the answer is in time', async () => {
+    const result = failure(client.sendUpdate(accessory, door(1), 5500))
+    await vi.advanceTimersByTimeAsync(5000)
+    answer()
+
+    expect((await result).data.payload).toEqual({})
+  })
+
+  it('can wait longer for a status, as a late reading is better than none', async () => {
+    const status = { method: 'GET', namespace: 'Appliance.System.All', payload: {} }
+    const result = failure(client.sendUpdate(accessory, status, 500))
+    await vi.advanceTimersByTimeAsync(3000)
+    answer()
+
+    expect((await result).data.payload).toEqual({})
   })
 })

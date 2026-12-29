@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import deviceTypes from '../lib/device/index.js'
+import platformConsts from '../lib/utils/constants.js'
 import { makeAccessory, makePlatform } from './harness.js'
 
 /**
@@ -15,9 +16,18 @@ const OPENING = 2
 const CLOSING = 3
 
 function doorWith(handler) {
-  const connection = { failing: false }
+  const connection = { failing: false, delay: 0 }
   const platform = makePlatform({
-    sendUpdate: async () => {
+    sendUpdate: async (_accessory, { namespace }) => {
+      // Only the commands matter here, and not the regular requests for the status
+      if (namespace === 'Appliance.System.All') {
+        return {
+          data: { payload: {} },
+        }
+      }
+      if (connection.delay) {
+        await new Promise(resolve => setTimeout(resolve, connection.delay))
+      }
       if (connection.failing) {
         throw new Error('device offline')
       }
@@ -35,11 +45,11 @@ function doorWith(handler) {
   return {
     connection,
     // Homebridge keeps the value that was asked for, and then runs the handler
-    ask: async (target) => {
+    ask: async (target, seconds = 4) => {
       char('TargetDoorState').updateValue(target)
       await Promise.all([
         char('TargetDoorState').setHandler(target),
-        vi.advanceTimersByTimeAsync(4000),
+        vi.advanceTimersByTimeAsync(seconds * 1000),
       ])
     },
     reports: isOpen => device.applyUpdate({
@@ -104,6 +114,47 @@ describe.each(['deviceGarageSingle', 'deviceGarageSub'])('a %s that cannot be re
     door.reports(false)
     expect(door.shows()).toEqual({ current: CLOSED, target: CLOSED })
     await door.ask(OPEN)
+    expect(door.shows()).toEqual({ current: OPENING, target: OPEN })
+  })
+  // Ten seconds after the command, the queue has given up and it is a failed one
+  it('follows the opener when the answer to opening it comes after that', async () => {
+    door.reports(false)
+    door.connection.delay = 12000
+    await door.ask(OPEN, 15)
+    expect(door.shows()).toEqual({ current: CLOSED, target: CLOSED })
+
+    door.reports(true)
+    expect(door.shows()).toEqual({ current: OPEN, target: OPEN })
+  })
+
+  it('follows the opener when the answer to closing it comes after that', async () => {
+    door.reports(true)
+    door.connection.delay = 12000
+    await door.ask(CLOSED, 15)
+    expect(door.shows()).toEqual({ current: OPEN, target: OPEN })
+
+    door.reports(false)
+    expect(door.shows()).toEqual({ current: CLOSED, target: CLOSED })
+  })
+
+  it('shows as open once it is, when closing it failed while it was opening', async () => {
+    door.reports(false)
+    await door.ask(OPEN)
+
+    // The door is open by the time that this fails
+    Object.assign(door.connection, { delay: 9000, failing: true })
+    await vi.advanceTimersByTimeAsync((platformConsts.defaultValues.garageDoorOpeningTime - 8) * 1000)
+    await door.ask(CLOSED, 15)
+    door.reports(true)
+
+    expect(door.shows()).toEqual({ current: OPEN, target: OPEN })
+  })
+
+  it('goes on showing as opening while it moves, also when the opener says it is not closed', async () => {
+    door.reports(false)
+    await door.ask(OPEN)
+    door.reports(true)
+
     expect(door.shows()).toEqual({ current: OPENING, target: OPEN })
   })
 })
