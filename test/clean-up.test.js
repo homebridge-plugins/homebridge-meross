@@ -368,3 +368,55 @@ describe('a hidden device that has an ip address in the config', () => {
     expect(built).toEqual([`uuid-${OTHER_PLUG} local`])
   })
 })
+
+describe('a hub with "Force Local Control"', () => {
+  const HUB = 'cccc0000000000000000000000000003'
+  const forced = { ...LOGIN, connection: 'local' }
+
+  beforeEach(() => {
+    merossSends([
+      onAccount(HUB, { deviceType: 'msh300', devName: 'Hub' }),
+    ], [
+      { subDeviceId: '0301', subDeviceName: 'Smoke', subDeviceType: 'gs559a' },
+      { subDeviceId: '0302', subDeviceName: 'Leak', subDeviceType: 'ms400' },
+    ])
+  })
+
+  // The sensors on it have the connection that the hub had at the last start
+  it.each(['cloud', 'local'])('still uses the cloud, and keeps its %s sensors', async (connection) => {
+    const smoke = restored(HUB, connection, '0301')
+    const leak = restored(HUB, connection, '0302')
+    await start(forced, [smoke, leak])
+
+    expect(removed()).toEqual([])
+    expect(built).toEqual([`uuid-${HUB} cloud`, `uuid-${HUB}0301 cloud`, `uuid-${HUB}0302 cloud`])
+    expect(saysNoResponse(smoke)).toBe(false)
+    expect(saysNoResponse(leak)).toBe(false)
+  })
+
+  it('still uses the cloud when it has an ip address in the config', async () => {
+    await start({
+      ...LOGIN,
+      sensorDevices: [
+        withAddress(HUB, { model: 'MSH300' }),
+      ],
+    }, [])
+
+    expect(built).toContain(`uuid-${HUB} cloud`)
+  })
+
+  it('removes a sensor that the user has hidden, and no other', async () => {
+    await start({
+      ...forced,
+      sensorDevices: [
+        { serialNumber: HUB, name: 'Hub', ignoreSubdevices: '0302' },
+      ],
+    }, [
+      restored(HUB, 'local', '0301'),
+      restored(HUB, 'local', '0302'),
+    ])
+
+    expect(removed()).toEqual([`uuid-${HUB}0302`])
+    expect(built).toEqual([`uuid-${HUB} cloud`, `uuid-${HUB}0301 cloud`])
+  })
+})

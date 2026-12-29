@@ -253,4 +253,34 @@ describe('a Meross server problem while Homebridge starts', () => {
     expect(built).toEqual([`${LOCAL_PLUG} local`, `${CLOUD_PLUG} hybrid`])
     expect(platform.accountDetails.key).toBe('saved-key')
   })
+
+  it('sets up a hub from the config once Meross is back, as it only works through the cloud', async () => {
+    axios.mockRejectedValueOnce(serverError(503))
+    axios.mockResolvedValue({
+      data: {
+        apiStatus: 0,
+        data: [
+          {
+            ...cloudDevice(LOCAL_PLUG),
+            deviceType: 'msh300',
+          },
+        ],
+      },
+    })
+    await start({
+      userkey: '0123456789abcdef0123456789abcdef',
+      sensorDevices: [
+        {
+          serialNumber: LOCAL_PLUG,
+          name: 'Hub',
+          model: 'MSH300',
+          deviceUrl: '192.0.2.10',
+        },
+      ],
+    })
+    expect(built).toEqual([])
+
+    await vi.advanceTimersByTimeAsync(30000)
+    await vi.waitFor(() => expect(built).toEqual([`${LOCAL_PLUG} cloud`]))
+  })
 })
