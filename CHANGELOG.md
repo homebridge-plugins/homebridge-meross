@@ -14,6 +14,7 @@ All notable changes to `@homebridge-plugins/homebridge-meross` will be documente
 - fix(log): leave the user key of a device or account out of the log
 - fix(heater): turn off a plug shown as a heater or cooler when its sensor stops reporting
 - fix: show no response for a restored accessory until its device is set up
+- fix(heater): show a plug shown as a heater or cooler as on when it is turned on by hand
 
 ## v10.23.1 (2026-12-28)
 

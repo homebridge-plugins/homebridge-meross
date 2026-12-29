@@ -93,6 +93,7 @@ function restore({ name, Handler }, { active = 1, currentState = 0, temp }) {
     room,
     sent,
     tapActive: value => service.getCharacteristic('Active').setHandler(value),
+    active: () => service.getCharacteristic('Active').value,
     shown: () => service.getCharacteristic('CurrentHeaterCoolerState').value,
   }
 }
@@ -210,5 +211,49 @@ describe.each(KINDS)('a plug shown as a $name, while running', (kind) => {
     await tapActive(0)
 
     expect(sent).toEqual([0])
+  })
+})
+
+describe.each(KINDS)('a plug shown as a $name, turned on by hand', (kind) => {
+  it('is shown as on, and turned off once the room does not need it', async () => {
+    const { active, plug, room, sent, shown } = restore(kind, { active: 0, temp: kind.needsIt })
+    plug.onoff = 1
+    await firstCheck()
+    expect(active()).toBe(1)
+    expect(shown()).toBe(kind.runningState)
+
+    sent.length = 0
+    room.temp = kind.hadEnough
+    await nextCheck()
+    expect(sent[0]).toBe(0)
+  })
+
+  it('is shown as off again when it is turned off by hand, and stays off', async () => {
+    const { active, device, sent, shown } = restore(kind, { active: 0, temp: kind.needsIt })
+    await firstCheck()
+
+    device.applyPlugState({ onoff: 1 })
+    device.applyPlugState({ onoff: 0 })
+    expect(active()).toBe(0)
+    expect(shown()).toBe(0)
+
+    await nextCheck()
+    expect(sent).toEqual([])
+  })
+
+  it('does not believe an old "on" just after the tile was turned off, but does later', async () => {
+    const { active, device, tapActive } = restore(kind, { currentState: kind.runningState, temp: kind.needsIt })
+    await firstCheck()
+    const tapped = tapActive(0)
+    await vi.advanceTimersByTimeAsync(1000)
+    await tapped
+    device.applyPlugState({ onoff: 1 })
+    expect(device.cacheState).toBe(false)
+
+    // The "off" was lost on the way, and the plug is still on
+    await vi.advanceTimersByTimeAsync(10000)
+    device.applyPlugState({ onoff: 1 })
+    expect(device.cacheState).toBe(true)
+    expect(active()).toBe(1)
   })
 })
