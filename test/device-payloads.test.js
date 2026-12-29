@@ -78,6 +78,33 @@ describe('the presence sensor, on payloads from a real MS600', () => {
     cleanup()
   })
 
+  it('keeps the answer to a poll out of the normal log', async () => {
+    const answer = {
+      header: { sign: 'signature' },
+      payload: {
+        all: {
+          system: {
+            firmware: { innerIp: '192.0.2.10', version: '1.0.0' },
+            online: { status: 1 },
+          },
+        },
+      },
+    }
+    const { device, accessory, cleanup } = buildHandler(name, Handler, {
+      sendUpdate: async () => ({ data: answer }),
+    })
+    await device.requestUpdate()
+
+    // It has the network details and signature of the device in it, and people
+    // post their log when they ask for help
+    expect(accessory.logDebug.messages().join()).toContain('signature')
+    expect([
+      ...accessory.logWarn.messages(),
+      ...accessory.log.messages(),
+    ].join()).not.toContain('signature')
+    cleanup()
+  })
+
   it('ignores a message with nothing in it, rather than throwing', () => {
     const { device, cleanup } = build()
 
