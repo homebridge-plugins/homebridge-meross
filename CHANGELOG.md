@@ -2,6 +2,12 @@
 
 All notable changes to `@homebridge-plugins/homebridge-meross` will be documented in this file.
 
+## v10.23.4 (Pending Release)
+
+### Changed
+
+- chore(github): let Dependabot check for updates once a month, with small updates together
+
 ## v10.23.3 (2026-12-29)
 
 ### Changed
