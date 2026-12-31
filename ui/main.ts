@@ -1,6 +1,6 @@
 import type { ConfigEntry, Device } from '@bwp91/plugin-ui-kit'
 
-import { definePluginUi, devicesTab, looseId, request, settingsTab, supportTab } from '@bwp91/plugin-ui-kit'
+import { definePluginUi, deviceFields, devicesTab, looseId, request, settingsTab, supportTab } from '@bwp91/plugin-ui-kit'
 
 import logo from '../branding/Homebridge_x_Meross.png'
 import Intro from './Intro.vue'
@@ -22,41 +22,23 @@ export default definePluginUi({
   tabs: [
     settingsTab(),
     devicesTab({
-      fields: [
-        {
-          label: 'Status',
-          status: device => device.context.isOnline,
-          statusText: ['Online', 'Offline'],
-        },
-        {
-          label: 'Connection Type',
-          value: device => capitalise(device.context.connection),
-        },
-        {
-          label: 'Device UUID',
-          value: device => device.context.subSerialNumber || device.context.serialNumber,
-        },
-        {
-          label: 'Model',
-          value: device => device.context.model,
-        },
-        {
-          label: 'IP Address',
-          value: device => device.context.ipAddress,
-        },
-        {
-          label: 'MAC Address',
-          value: device => device.context.macAddress,
-        },
-        {
-          label: 'Hardware Version',
-          value: device => device.context.hardware,
-        },
-        {
-          label: 'Firmware Version',
-          value: device => device.context.firmware,
-        },
-      ],
+      fields: deviceFields({
+        online: device => device.context.isOnline,
+        id: device => device.context.subSerialNumber || device.context.serialNumber,
+        // The name that it has in the settings
+        idLabel: 'Device UUID',
+        model: device => device.context.model,
+        firmware: device => device.context.firmware,
+        hardware: device => device.context.hardware,
+        ipAddress: device => device.context.ipAddress,
+        macAddress: device => device.context.macAddress,
+        more: [
+          {
+            label: 'Connection Type',
+            value: device => capitalise(device.context.connection),
+          },
+        ],
+      }),
       config: {
         lists: [
           'singleDevices',

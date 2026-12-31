@@ -8,6 +8,7 @@ All notable changes to `@homebridge-plugins/homebridge-meross` will be documente
 
 - chore(github): let Dependabot check for updates once a month, with small updates together
 - feat(ui): use the shared settings page, and really remove devices with the remove buttons
+- fix(ui): give the settings page the same look as in the other plugins
 
 ## v10.23.3 (2026-12-29)
 

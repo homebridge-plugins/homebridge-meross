@@ -78,21 +78,21 @@ describe('the devices in the settings', () => {
     const entry = { name: 'MSH300 hub', serialNumber: 'cccc3333' }
     await click('My Devices')
     await choose('Device', 'Hallway Sensor')
-    await click('Hide this device from HomeKit')
+    await click('Hide this device from Apple Home')
     expect(host.save()[0].sensorDevices).toEqual([
       { ...entry, ignoreSubdevices: '1A00694ACBC7' },
     ])
 
     await choose('Device', 'Loft Sensor')
-    await click('Hide this device from HomeKit')
+    await click('Hide this device from Apple Home')
     expect(host.save()[0].sensorDevices).toEqual([
       { ...entry, ignoreSubdevices: '1A00694ACBC7,1A00694ACBC8' },
     ])
 
     await choose('Device', 'Hallway Sensor')
-    await click('Show this device in HomeKit')
+    await click('Show this device in Apple Home')
     await choose('Device', 'Loft Sensor')
-    await click('Show this device in HomeKit')
+    await click('Show this device in Apple Home')
     expect(host.save()[0].sensorDevices).toEqual([entry])
   })
 
@@ -100,7 +100,7 @@ describe('the devices in the settings', () => {
     const { choose, click, host } = await open()
     await click('My Devices')
     await choose('Device', 'Kettle')
-    await click('Hide this device from HomeKit')
+    await click('Hide this device from Apple Home')
     expect(host.save()[0].singleDevices).toEqual([
       { ...sample.config.singleDevices[0], ignoreDevice: true },
     ])
