@@ -10,6 +10,7 @@ All notable changes to `@homebridge-plugins/homebridge-meross` will be documente
 - feat(ui): use the shared settings page, and really remove devices with the remove buttons
 - fix(ui): give the settings page the same look as in the other plugins
 - chore(github): use the default code scanning of github, without a workflow file
+- chore(lint): turn off three old rules for vue files
 
 ## v10.23.3 (2026-12-29)
 
